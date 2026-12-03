@@ -9,7 +9,7 @@ const OBJ = {
   nucleus: { name: 'Nuclei', color: '#5b7bd5' },
   vessel:  { name: 'Blood channels', color: '#d9455f' },
 };
-let renderer, scene, camera, controls, box, boxMat, objects = null, frame, viewH = 200, dirty = true, meta = null, token = 0;
+let renderer, scene, camera, controls, box, boxMat, objects = null, points = null, frame, viewH = 200, dirty = true, meta = null, token = 0;
 const cut = { x: 1, y: 1, z: 1 };
 
 const VERT = `varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP,1.0); }`;
@@ -27,6 +27,9 @@ void main(){
   if (!hit) discard;
   gl_FragColor = vec4(vec3(clamp(pow(v, 0.75) * 1.15, 0.0, 1.0)), 1.0);
 }`;
+
+const PVERT = `attribute float r; uniform float pxPerUm; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = max(2.0, 2.0 * r * pxPerUm); }`;
+const PFRAG = `precision highp float; void main(){ vec2 c = gl_PointCoord * 2.0 - 1.0; float d = dot(c,c); if (d > 1.0) discard; vec3 n = vec3(c.x, -c.y, sqrt(1.0 - d)); float l = 0.38 + 0.72 * max(dot(n, normalize(vec3(0.4,0.6,1.0))), 0.0); gl_FragColor = vec4(vec3(0.357,0.482,0.835) * l, 1.0); }`;
 
 function size() {
   const el = $('blockView'), w = el.clientWidth, h = el.clientHeight;
@@ -50,11 +53,12 @@ function overlay() {
   const hpx = $('blockView').clientHeight, pxPerUm = hpx / (viewH / camera.zoom);
   const pick = [5, 10, 20, 50, 100].find((u) => u * pxPerUm >= 50) || 100;
   $('blockBar').style.width = pick * pxPerUm + 'px'; $('blockBarTxt').textContent = pick + ' µm';
+  if (points) points.material.uniforms.pxPerUm.value = pxPerUm * renderer.getPixelRatio();
 }
 
 function tick() {
   requestAnimationFrame(tick);
-  if (controls.update() || dirty) { camera.getWorldDirection(boxMat.uniforms.dir.value); renderer.render(scene, camera); overlay(); dirty = false; }
+  if (controls.update() || dirty) { camera.getWorldDirection(boxMat.uniforms.dir.value); overlay(); renderer.render(scene, camera); dirty = false; }
 }
 
 export function initBlock() {
@@ -115,6 +119,7 @@ export async function showBlock(t) {
   boxMat.uniforms.vol.value = tex; boxMat.uniforms.size.value.set(...m.size_um);
   frame.scale.set(...m.size_um);
   if (objects) { scene.remove(objects); objects.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); objects = null; }
+  if (points) { scene.remove(points); points.geometry.dispose(); points.material.dispose(); points = null; }
   setCuts(1, 1, 1); home();
   $('blockLoading').hidden = true;
   $('blockTitle').textContent = `${t.name}: a block ${Math.round(m.size_um[0])} × ${Math.round(m.size_um[1])} × ${Math.round(m.size_um[2])} µm`;
@@ -144,6 +149,22 @@ export async function showBlock(t) {
       const vol = m.size_um[0] * m.size_um[1] * m.size_um[2] * (m.valid_frac || 1);
       fact = `The computer found about ${round.toLocaleString('en-US')} nuclei in this block. That is roughly ${(Math.round(n.count / vol * 1e5) * 10).toLocaleString('en-US')} for every cube of tissue 100 µm on a side (100 µm is about the width of a hair).`;
     }
+  }
+  if (m.points) {
+    const pj = await fetch(`blocks/${t.key}_points.json`).then((r) => r.json());
+    if (my !== token) return;
+    const n = pj.points.length / 4, pos = new Float32Array(n * 3), rad = new Float32Array(n);
+    for (let i = 0; i < n; i++) { pos[i * 3] = pj.points[i * 4]; pos[i * 3 + 1] = pj.points[i * 4 + 1]; pos[i * 3 + 2] = pj.points[i * 4 + 2]; rad[i] = pj.points[i * 4 + 3]; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('r', new THREE.BufferAttribute(rad, 1));
+    points = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: PVERT, fragmentShader: PFRAG, uniforms: { pxPerUm: { value: 1 } } }));
+    points.frustumCulled = false; scene.add(points);
+    const li = document.createElement('li');
+    li.innerHTML = `<label><input type="checkbox" checked> <i style="background:${OBJ.nucleus.color}"></i>${OBJ.nucleus.name}</label>`;
+    li.querySelector('input').addEventListener('change', (e) => { points.visible = e.target.checked; dirty = true; });
+    ul.append(li);
+    const vol = m.size_um[0] * m.size_um[1] * m.size_um[2] * (m.valid_frac || 1);
+    fact = `The computer found roughly ${(Math.round(pj.count / 100) * 100).toLocaleString('en-US')} nuclei in this block, each drawn as a ball. That is about ${(Math.round(pj.count / vol * 1e4) * 100).toLocaleString('en-US')} for every cube of tissue 100 µm on a side (100 µm is about the width of a hair).`;
+    dirty = true;
   }
   $('blockFact').textContent = fact;
   // animate a first cut so it is obvious the block is solid data

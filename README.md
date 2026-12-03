@@ -16,7 +16,7 @@ A cartoon scale ladder at the top (mouse, organ, tissue block, cell, organelle) 
 6. **Who touches whom.** A draggable network of organelle contacts for HeLa, macrophage and Jurkat, built from the contact-site labels.
 7. **Predict, then reveal.** Three comparison questions.
 
-All icons are original SVG drawings made for this page (`icons.js`).
+Illustrations of the mouse, organs, hair, red blood cell and bacterium are from [Servier Medical Art](https://smart.servier.com/) (CC BY), taken from the [bioicons](https://bioicons.com) collection and stored in `art/`. Organelle icons are original SVG drawings (`icons.js`). The thymus icon is Servier's T lymphocyte, since the set has no thymus.
 
 ## Where things come from
 
@@ -40,7 +40,7 @@ All datasets are on the 18 Nov 2026 list of public OpenOrganelle data.
 
 - Jump-to captions in the microscope were written from looking at the images and need an expert check.
 - The hippocampus nucleus labels did not line up with the EM slice, so brain has no overlay.
-- Thymus nuclei touch each other in the labels, so there is no count for that block.
+- Thymus nuclei touch each other in the labels, so they are drawn as balls at the peaks of a distance transform (about 16,200), not as meshes. That count is an estimate.
 - jrc_mus-liver-6 cells carry very large lipid droplets and only the nuclear envelope is labeled, not the nucleus.
 - ER volume depends on resolution. In the liver cell it reads 3.8% at 64 nm and 7.7% at 32 nm.
 - Single-cell masks for the cultured cells are approximate, and several cells are cut by the edge of the imaged block.
@@ -52,7 +52,8 @@ All datasets are on the 18 Nov 2026 list of public OpenOrganelle data.
 | :-- | :-- |
 | `index.html`, `style.css` | The page |
 | `main.js`, `tissues.js`, `microscope.js`, `block.js`, `cells.js`, `graph.js` | Page logic, one file per section |
-| `icons.js` | Cartoon icons for organelles, organs and size comparisons |
+| `icons.js` | Organelle icons, plus references to the illustrations in `art/` |
+| `art/` | Servier Medical Art illustrations (CC BY) |
 | `tiles/` | Zoomable EM slices and label overlays, one folder per tissue |
 | `blocks/` | EM volumes (as image atlases) and 3D objects for the block view |
 | `data/` | One `.glb` mesh file and one `.json` stats file per cell |

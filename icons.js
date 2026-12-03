@@ -17,24 +17,25 @@ export const ORGANELLE_ICONS = {
   ribo: S(`<g fill="#c9a37a" stroke="#7b5a35" stroke-width="2"><ellipse cx="20" cy="24" rx="9" ry="7"/><ellipse cx="20" cy="14" rx="6" ry="4.5"/><ellipse cx="43" cy="34" rx="9" ry="7"/><ellipse cx="43" cy="24" rx="6" ry="4.5"/><ellipse cx="26" cy="50" rx="9" ry="7"/><ellipse cx="26" cy="40" rx="6" ry="4.5"/></g>`),
 };
 
+// Organ, mouse and size-comparison illustrations are from Servier Medical Art (CC BY), in art/.
 export const TISSUE_ICONS = {
-  liver: S(`<path d="M5 26c0-8 10-13 24-13 16 0 30 5 30 13 0 9-9 14-18 17-7 2-10 9-17 9C12 52 5 40 5 26z" fill="#b5533c" stroke="#7a2f1d" stroke-width="2" stroke-linejoin="round"/><path d="M33 14c-2 10-1 20 4 30" fill="none" stroke="#7a2f1d" stroke-width="2" stroke-linecap="round"/><ellipse cx="30" cy="50" rx="5" ry="3.2" fill="#6fae5a" stroke="#3c7030" stroke-width="2"/>`),
-  kidney: S(`<path d="M27 6C12 6 7 20 7 32s5 26 20 26c9 0 15-6 15-12 0-7-7-8-7-14s7-7 7-14c0-6-6-12-15-12z" fill="#b0483f" stroke="#73261f" stroke-width="2"/><path d="M36 28c8 0 12 4 14 10s2 14 4 20" fill="none" stroke="#e8c26a" stroke-width="5" stroke-linecap="round"/><path d="M17 22c-3 6-3 14 0 20" fill="none" stroke="#d98179" stroke-width="2" stroke-linecap="round"/>`),
-  heart: S(`<path d="M32 58C18 46 6 36 6 23 6 14 13 8 21 8c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 6 15 15 0 13-12 23-26 35z" fill="#d9455f" stroke="#8c1f35" stroke-width="2" stroke-linejoin="round"/><path d="M28 14V5m8 9V3" stroke="#8c1f35" stroke-width="5" stroke-linecap="round"/><path d="M16 24c0-5 3-8 7-8" fill="none" stroke="#f6a9b6" stroke-width="2" stroke-linecap="round"/>`),
-  muscle: S(`<path d="M6 32c8-18 16-22 26-22s18 4 26 22c-8 18-16 22-26 22S14 50 6 32z" fill="#c8504a" stroke="#7d2420" stroke-width="2"/><g stroke="#f0a6a0" stroke-width="2" stroke-linecap="round" fill="none"><path d="M14 32c6-10 12-14 18-14s12 4 18 14"/><path d="M14 32c6 10 12 14 18 14s12-4 18-14"/><path d="M10 32h44"/></g><path d="M2 32h6m48 0h6" stroke="#e9e3d2" stroke-width="6" stroke-linecap="round"/>`),
-  pancreas: S(`<path d="M6 30c0-8 8-12 15-10 6 2 9 6 16 5 8-1 12-6 18-4 5 2 5 9 1 12-6 4-12 2-18 5-7 3-10 9-18 8C11 45 6 38 6 30z" fill="#e8b96a" stroke="#93662a" stroke-width="2" stroke-linejoin="round"/><g fill="#93662a"><circle cx="17" cy="31" r="2.3"/><circle cx="26" cy="37" r="2.3"/><circle cx="37" cy="33" r="2.3"/><circle cx="48" cy="30" r="2.3"/></g>`),
-  gut: S(`<path d="M10 10h36a8 8 0 010 16H18a7 7 0 000 14h28a7 7 0 010 14H12" fill="none" stroke="#a6563f" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 10h36a8 8 0 010 16H18a7 7 0 000 14h28a7 7 0 010 14H12" fill="none" stroke="#e9a48c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`),
-  lung: S(`<path d="M32 4v20" stroke="#8fa6b8" stroke-width="5" stroke-linecap="round"/><path d="M32 22l-7 6m7-6l7 6" stroke="#8fa6b8" stroke-width="4" stroke-linecap="round"/><path d="M26 16c-10 2-20 14-20 30 0 8 4 12 10 12 8 0 12-6 12-14V20c0-2-1-4-2-4z" fill="#e58aa0" stroke="#9a3e56" stroke-width="2"/><path d="M38 16c10 2 20 14 20 30 0 8-4 12-10 12-8 0-12-6-12-14V20c0-2 1-4 2-4z" fill="#e58aa0" stroke="#9a3e56" stroke-width="2"/>`),
-  brain: S(`<path d="M22 54c-9 0-16-7-16-16 0-5 2-9 5-12 0-9 8-16 18-16 4 0 7 1 10 3 9-1 19 6 19 17 0 9-7 15-15 16-2 5-7 8-13 8z" fill="#eaa0b4" stroke="#9c4460" stroke-width="2" stroke-linejoin="round"/><g fill="none" stroke="#9c4460" stroke-width="2.4" stroke-linecap="round"><path d="M18 26c4-3 8-2 10 2s6 4 9 1"/><path d="M12 38c5-2 9 0 11 4"/><path d="M30 44c3-5 9-6 14-3"/><path d="M38 20c4 0 7 3 8 7"/></g>`),
-  thymus: S(`<path d="M30 12c-10-6-22 0-22 14 0 12 6 26 16 30 5 2 7-2 7-8V16c0-2 0-3-1-4z" fill="#d7a9e3" stroke="#7d4a8c" stroke-width="2"/><path d="M34 12c10-6 22 0 22 14 0 12-6 26-16 30-5 2-7-2-7-8V16c0-2 0-3 1-4z" fill="#d7a9e3" stroke="#7d4a8c" stroke-width="2"/><g fill="#7d4a8c"><circle cx="18" cy="26" r="2.4"/><circle cx="22" cy="38" r="2.4"/><circle cx="46" cy="26" r="2.4"/><circle cx="42" cy="38" r="2.4"/></g>`),
-  skin: S(`<rect x="6" y="18" width="52" height="12" fill="#f0c4a2" stroke="#9b6a47" stroke-width="2"/><rect x="6" y="30" width="52" height="16" fill="#e39e7f" stroke="#9b6a47" stroke-width="2"/><rect x="6" y="46" width="52" height="12" fill="#f5dc9a" stroke="#9b6a47" stroke-width="2"/><g stroke="#4a3526" stroke-width="2" stroke-linecap="round"><path d="M20 40L16 4"/><path d="M34 40l2-34"/><path d="M48 40l6-32"/></g>`),
+  liver: '<img src="art/liver.svg" alt="" draggable="false">',
+  kidney: '<img src="art/kidney.svg" alt="" draggable="false">',
+  heart: '<img src="art/heart.svg" alt="" draggable="false">',
+  muscle: '<img src="art/muscle.svg" alt="" draggable="false">',
+  pancreas: '<img src="art/pancreas.svg" alt="" draggable="false">',
+  gut: '<img src="art/gut.svg" alt="" draggable="false">',
+  lung: '<img src="art/lung.svg" alt="" draggable="false">',
+  brain: '<img src="art/brain.svg" alt="" draggable="false">',
+  thymus: '<img src="art/thymus.svg" alt="" draggable="false">',
+  skin: '<img src="art/skin.svg" alt="" draggable="false">',
 };
 
 export const THING_ICONS = {
-  mouse: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M171 62c14 2 24-8 20-24" fill="none" stroke="#d9a7a0" stroke-width="4" stroke-linecap="round"/><ellipse cx="80" cy="90" rx="10" ry="4" fill="#b3bac5"/><ellipse cx="148" cy="90" rx="11" ry="4" fill="#b3bac5"/><path d="M9 61C20 47 35 39 52 38c20-17 70-22 98-8 18 9 26 24 22 40-4 13-22 18-52 18H70C49 88 28 78 9 61z" fill="#cdd3dc"/><ellipse cx="55" cy="31" rx="11" ry="12" fill="#cdd3dc"/><ellipse cx="55" cy="32" rx="6.5" ry="7.5" fill="#eab9bf"/><circle cx="30" cy="54" r="2.6" fill="#1b2030"/><circle cx="9.5" cy="61" r="3" fill="#e79aa4"/><path d="M16 64l-9 5m10-2l-7 8" stroke="#aab1bd" stroke-width="1" stroke-linecap="round"/></svg>`,
-  hair: S(`<path d="M10 58C20 40 20 24 40 6" fill="none" stroke="#4a3526" stroke-width="9" stroke-linecap="round"/>`),
-  rbc: S(`<ellipse cx="32" cy="32" rx="26" ry="18" fill="#d9455f" stroke="#8c1f35" stroke-width="2"/><ellipse cx="32" cy="32" rx="12" ry="7" fill="#b02a45"/>`),
-  bacterium: S(`<g transform="rotate(-20 32 32)"><rect x="8" y="20" width="48" height="24" rx="12" fill="#7ac27a" stroke="#3a7a3a" stroke-width="2"/></g><path d="M52 18c6-4 4-10 10-12" fill="none" stroke="#3a7a3a" stroke-width="2.5" stroke-linecap="round"/>`),
+  mouse: '<img src="art/mouse.svg" alt="" draggable="false">',
+  hair: '<img src="art/hair.svg" alt="" draggable="false">',
+  rbc: '<img src="art/rbc.svg" alt="" draggable="false">',
+  bacterium: '<img src="art/bacterium.svg" alt="" draggable="false">',
   virus: S(`<circle cx="32" cy="32" r="14" fill="#c98be0" stroke="#7a3d92" stroke-width="2"/><g stroke="#7a3d92" stroke-width="2" stroke-linecap="round"><path d="M32 6v9m0 34v9M6 32h9m34 0h9M14 14l6 6m24 24l6 6M50 14l-6 6M20 44l-6 6"/></g>`),
   block: S(`<path d="M32 6l24 12v28L32 58 8 46V18z" fill="#8793a3" stroke="#4d5866" stroke-width="2" stroke-linejoin="round"/><path d="M8 18l24 12 24-12M32 30v28" fill="none" stroke="#4d5866" stroke-width="2" stroke-linejoin="round"/>`),
 };

@@ -8,10 +8,6 @@ import { initGraph } from './graph.js';
 const $ = (id) => document.getElementById(id);
 let blockReady = false, current = null;
 
-// Where each organ sits on the cartoon mouse (percent of the picture, head on the left).
-const SPOT = { brain: [17, 55], thymus: [31, 68], lung: [38, 45], heart: [42, 73], liver: [50, 48], pancreas: [56, 71],
-  kidney: [64, 44], gut: [67, 72], muscle: [79, 58], skin: [57, 21] };
-
 function ladder() {
   const t = current || TISSUES[0];
   const steps = [
@@ -32,22 +28,18 @@ function ladder() {
 
 function pick(t, scroll) {
   current = t;
-  document.querySelectorAll('#tissuePick button, #mouseMap button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === t.key)));
+  document.querySelectorAll('#tissuePick button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === t.key)));
   showTissue(t); ladder(); resetNg();
   if (blockReady) showBlock(t);
   if (scroll) $('scope').scrollIntoView({ behavior: 'smooth' });
 }
 
 function buildPicker() {
-  const map = $('mouseMap'); map.innerHTML = THING_ICONS.mouse;
+  $('mouseArt').innerHTML = THING_ICONS.mouse;
   const box = $('tissuePick');
   for (const t of TISSUES) {
-    const m = document.createElement('button'); m.type = 'button'; m.dataset.key = t.key; m.setAttribute('aria-label', t.name);
-    m.style.left = SPOT[t.key][0] + '%'; m.style.top = SPOT[t.key][1] + '%';
-    m.innerHTML = TISSUE_ICONS[t.key] + `<span>${t.name}</span>`;
-    m.addEventListener('click', () => pick(t, true)); map.append(m);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.key = t.key; b.setAttribute('role', 'tab');
-    b.innerHTML = `<span class="ico">${TISSUE_ICONS[t.key]}</span><span class="nm">${t.name}</span>`;
+    b.innerHTML = `<span class="art">${TISSUE_ICONS[t.key]}</span><span class="nm">${t.name}</span>`;
     b.addEventListener('click', () => pick(t, true)); box.append(b);
   }
 }
