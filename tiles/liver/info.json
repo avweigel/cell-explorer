@@ -1,0 +1,1 @@
+{"key": "liver", "dataset": "jrc_mus-liver", "width": 6373, "height": 6364, "tile": 512, "maxLevel": 13, "nm_per_px": 16.0, "z_index": 2233, "level": 1, "labels": ["nucleus", "er", "mito"]}

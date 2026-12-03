@@ -1,0 +1,1 @@
+{"key": "kidney", "dataset": "jrc_mus-kidney", "width": 6143, "height": 3988, "tile": 512, "maxLevel": 13, "nm_per_px": 16.0, "z_index": 5549, "level": 1, "labels": ["nucleus", "mito"]}
