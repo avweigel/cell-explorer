@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cell explorer (prototype)</title>
 <meta name="description" content="Zoom from a block of real tissue down to the organelles inside one cell. Every image, shape and number comes from electron microscopy data on OpenOrganelle.">
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="vendor/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <p class="tag">Prototype for discussion</p>
-    <h1>Shrink down and look around</h1>
+    <h1>Shrink down<br>and look around</h1>
     <p class="lede">Real pictures of real tissue. Start with a mouse, pick an organ, and keep zooming until you are inside a single cell.</p>
-    <div class="ladder" id="ladder" aria-label="From big to small"></div>
+    <nav class="ladder" id="ladder" aria-label="From big to small"></nav>
   </div>
 </header>
 
@@ -88,27 +89,21 @@
       <details class="tech"><summary>About this block</summary><p class="meta">The block is shown at reduced detail (about 0.5 to 0.8 µm per point) so it loads quickly. The microscope above and the viewer below show full detail.</p></details>
     </aside>
   </div>
-</section>
-
-<section id="scroll" class="wrap">
-  <h2><span class="num">4</span> Scroll through all of it</h2>
-  <p class="sub">The whole block at full detail, loaded live from the public data. This is the same viewer scientists use.</p>
-  <div class="ngwrap" id="ngWrap">
+  <div class="deeper" id="scroll">
     <div class="ngstart" id="ngStart">
       <div class="ngico" id="ngIcon"></div>
+      <div class="ngtext">
+        <h3>See every slice at full detail</h3>
+        <p>The block above is blurry on purpose so it loads fast. This opens the whole thing, sharp, in the viewer scientists use. Scroll to move through the slices, Ctrl + scroll to zoom, drag to move.</p>
+      </div>
       <button type="button" id="ngOpen" class="big">Open the full data</button>
-      <ul class="nghelp">
-        <li><b>Scroll</b> to move through the slices</li>
-        <li><b>Ctrl + scroll</b> to zoom</li>
-        <li><b>Drag</b> to move around</li>
-      </ul>
     </div>
+    <div class="ngwrap" id="ngWrap" hidden></div>
   </div>
-  <p class="note" id="ngNote">This viewer is called Neuroglancer. It needs a good connection, and it loads much more data than the rest of this page.</p>
 </section>
 
 <section id="cells" class="wrap">
-  <h2><span class="num">5</span> Open up a cell</h2>
+  <h2><span class="num">4</span> Open up a cell</h2>
   <p class="sub">Five real cells at the same scale. One came out of liver tissue. The others were grown in a dish. Pick one, then take it apart.</p>
   <div class="chips" id="cellChips" role="tablist" aria-label="Choose a cell"></div>
   <div class="stage">
@@ -153,7 +148,7 @@
 </section>
 
 <section id="touch" class="wrap">
-  <h2><span class="num">6</span> Who touches whom</h2>
+  <h2><span class="num">5</span> Who touches whom</h2>
   <p class="sub">The parts of a cell do not work alone. Where two of them come close enough to almost touch, they can pass things to each other. A thicker line means more touching in this cell. Drag the bubbles around.</p>
   <div class="chips" id="graphChips" role="tablist" aria-label="Choose a cell"></div>
   <div class="stage">
@@ -168,7 +163,7 @@
 </section>
 
 <section id="predict" class="wrap">
-  <h2><span class="num">7</span> Predict, then reveal</h2>
+  <h2><span class="num">6</span> Predict, then reveal</h2>
   <p class="sub">Make a prediction first. Then check it against the measured cells.</p>
   <div class="quiz" id="quiz"></div>
   <p class="caution"><strong>Read these numbers with care.</strong> Each bar is one single cell, frozen at one moment. Other cells of the same type would give somewhat different numbers. And how much space an organelle takes up does not tell you how active it is.</p>
@@ -180,7 +175,7 @@
   <div class="locked">
     <div><b>Organelles in most tissues</b><span>Only liver and kidney have organelle labels across a whole slice. The others have nuclei or nothing.</span></div>
     <div><b>Whole cells in tissue</b><span>Only one liver sample has every cell outlined, so only liver cells can be lifted out and opened.</span></div>
-    <div><b>Heart, kidney, muscle and brain cells</b><span>With cell outlines and organelle labels, each of these could join the lineup in section 5.</span></div>
+    <div><b>Heart, kidney, muscle and brain cells</b><span>With cell outlines and organelle labels, each of these could join the lineup in section 4.</span></div>
   </div>
 </section>
 </main>
@@ -192,6 +187,6 @@
 </footer>
 
 <script src="vendor/openseadragon.min.js"></script>
-<script type="module" src="main.js?v=5"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

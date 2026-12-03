@@ -158,7 +158,7 @@ function waffle(key) {
 }
 function waffleLegend(keys) {
   const seen = new Set(); keys.forEach((k) => squares(k).forEach((x) => seen.add(x.k)));
-  return ORDER.filter((k) => seen.has(k)).map((k) => `<span><span class="ico">${ORGANELLE_ICONS[k]}</span>${ORG[k].name}</span>`).join('') + '<span><i style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#2a313c"></i>Everything else</span>';
+  return ORDER.filter((k) => seen.has(k)).map((k) => `<span><span class="ico">${ORGANELLE_ICONS[k]}</span>${ORG[k].name}</span>`).join('') + '<span><i class="rest"></i>Everything else</span>';
 }
 
 function buildToggles() {

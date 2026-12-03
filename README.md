@@ -56,7 +56,7 @@ All datasets are on the 18 Nov 2026 list of public OpenOrganelle data.
 | `tiles/` | Zoomable EM slices and label overlays, one folder per tissue |
 | `blocks/` | EM volumes (as image atlases) and 3D objects for the block view |
 | `data/` | One `.glb` mesh file and one `.json` stats file per cell |
-| `vendor/` | three.js and OpenSeadragon (bundled, no CDN) |
+| `vendor/` | three.js, OpenSeadragon and two open-license fonts (Bricolage Grotesque, Atkinson Hyperlegible), all bundled, no CDN |
 | `pipeline/` | Scripts that fetched the data and built everything above |
 
 Opening `index.html` straight from disk will not load the 3D models. Use the live page, or run `python3 -m http.server` in this folder.
