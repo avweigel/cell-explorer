@@ -175,7 +175,7 @@ button.big:hover{background:#7b62ee}
 .wlegend i.rest{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--rest)}
 #balls{margin:6px 0 14px}
 #balls svg{width:100%;height:auto;display:block}
-#balls text{fill:var(--soft);font-size:8px;font-family:var(--body)}
+#balls text{fill:var(--soft);font-family:var(--body)}
 #balls circle{fill:var(--violet);fill-opacity:.18;stroke:var(--violet)}
 
 /* ---------- 5. contact graph ---------- */
@@ -220,3 +220,17 @@ button.big:hover{background:#7b62ee}
 .foot{padding:44px 24px 56px;color:var(--faint);font-size:.88rem;margin-top:56px;border-top:1px solid var(--line)}
 .foot a{color:var(--soft)}
 .small{font-size:.8rem}
+
+/* phones and touch */
+.coarse{display:none}
+@media (pointer:coarse){.fine{display:none}.coarse{display:inline}
+  input[type=range]{height:32px}input[type=checkbox]{width:22px;height:22px}
+  .reset{padding:10px 16px}summary{padding:8px 0}}
+@media (max-width:760px){
+  main>section.wrap{padding:56px 18px 0}
+  .viewer{height:min(96vw,60vh);min-height:300px}
+  .viewer.graph{height:min(118vw,70vh)}
+  .ngwrap iframe{height:70vh}
+  #graphSvg .node text{font-size:16px}
+  #labels span{font-size:.76rem;padding:1px 8px}
+}

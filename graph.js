@@ -17,7 +17,8 @@ const SAY = {
   'endo|er': 'The ER wraps around endosomes while they sort what the cell has taken in.',
 };
 const MT_SAY = 'Microtubules are the cell\'s tracks. Organelles are carried along them.';
-const W = 760, H = 560;
+const NARROW = matchMedia('(max-width:760px)').matches;
+const W = NARROW ? 470 : 760, H = NARROW ? 600 : 560;
 let data = null, cell = 'hela', nodes = [], edges = [], sel = null, raf = 0, alpha = 1, drag = null;
 
 function pairKey(a, b) { return [a, b].sort().join('|'); }
@@ -25,7 +26,7 @@ function pairKey(a, b) { return [a, b].sort().join('|'); }
 function build() {
   const raw = data[cell], max = Math.max(...Object.values(raw));
   const keys = Object.keys(NODES), old = Object.fromEntries(nodes.map((n) => [n.k, n]));
-  nodes = keys.map((k, i) => old[k] || { k, x: W / 2 + 200 * Math.cos(i / keys.length * 6.283), y: H / 2 + 180 * Math.sin(i / keys.length * 6.283), vx: 0, vy: 0 });
+  nodes = keys.map((k, i) => old[k] || { k, x: W / 2 + (NARROW ? 140 : 200) * Math.cos(i / keys.length * 6.283), y: H / 2 + 180 * Math.sin(i / keys.length * 6.283), vx: 0, vy: 0 });
   const idx = Object.fromEntries(nodes.map((n, i) => [n.k, i]));
   edges = Object.entries(raw).map(([p, v]) => { const [a, b] = p.split('_'); return { a: idx[a], b: idx[b], w: v / max, key: pairKey(a, b) }; })
     .filter((e) => e.a != null && e.b != null && e.w > 0.004);
@@ -42,7 +43,7 @@ function step() {
   }
   for (const e of edges) {
     const a = nodes[e.a], b = nodes[e.b], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) + 0.01;
-    const rest = 250 - 130 * Math.sqrt(e.w), f = (d - rest) * (0.004 + 0.03 * e.w);
+    const rest = (NARROW ? 210 : 250) - 130 * Math.sqrt(e.w), f = (d - rest) * (0.004 + 0.03 * e.w);
     a.fx += dx / d * f; a.fy += dy / d * f; b.fx -= dx / d * f; b.fy -= dy / d * f;
   }
   for (const n of nodes) {
@@ -60,7 +61,7 @@ function draw(rebuild) {
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = '<g id="gE"></g><g id="gN"></g>';
     $('gE').innerHTML = edges.map((e, i) => `<line class="edge" data-i="${i}" stroke-width="${(2 + 20 * Math.sqrt(e.w)).toFixed(1)}"/>`).join('');
-    $('gN').innerHTML = nodes.map((n, i) => `<g class="node" data-i="${i}"><circle r="34"/><g class="ic"></g><text y="50">${SHORT[n.k]}</text></g>`).join('');
+    $('gN').innerHTML = nodes.map((n, i) => `<g class="node" data-i="${i}"><circle r="34"/><g class="ic"></g><text y="${NARROW ? 54 : 50}">${SHORT[n.k]}</text></g>`).join('');
     svg.querySelectorAll('.node').forEach((g) => {
       const n = nodes[+g.dataset.i]; g.querySelector('.ic').innerHTML = `<image href="${ORGANELLE_ART[n.k]}" x="-23" y="-23" width="46" height="46" preserveAspectRatio="xMidYMid meet"/>`;
       g.addEventListener('pointerdown', (ev) => { drag = { n, moved: false }; g.setPointerCapture(ev.pointerId); ev.preventDefault(); if (!raf) raf = requestAnimationFrame(step); });

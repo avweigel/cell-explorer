@@ -95,14 +95,18 @@ function frame(widthUm, heightUm) {
 }
 
 function layoutLineup() {
-  const gap = 5; let total = -gap;
-  for (const c of CELLS) total += stats[c.key].extent_um[0] + gap;
-  let x = -total / 2, maxZ = 0;
-  for (const c of CELLS) {
-    const e = stats[c.key].extent_um, g = groups[c.key];
-    g.visible = true; g.position.set(x + e[0] / 2, 0, 0); x += e[0] + gap; maxZ = Math.max(maxZ, e[2]);
+  // one row on wide screens, two rows (big cells behind, small cells in front) on tall ones
+  const gap = 5, tall = viewer.clientWidth / viewer.clientHeight < 1.15;
+  const rows = tall ? [CELLS.slice(0, 2), CELLS.slice(2)] : [CELLS];
+  const info = rows.map((r) => ({ r, w: r.reduce((s, c) => s + stats[c.key].extent_um[0] + gap, -gap), d: Math.max(...r.map((c) => stats[c.key].extent_um[2])) }));
+  const depth = info.reduce((s, o) => s + o.d + gap, -gap);
+  let z = -depth / 2;
+  for (const o of info) {
+    let x = -o.w / 2;
+    for (const c of o.r) { const e = stats[c.key].extent_um, g = groups[c.key]; g.visible = true; c.above = tall && o === info[0]; g.position.set(x + e[0] / 2, 0, z + o.d / 2); x += e[0] + gap; }
+    z += o.d + gap;
   }
-  frame(total, maxZ * 0.95);
+  frame(Math.max(...info.map((o) => o.w)), depth * (tall ? 0.8 : 0.95));
 }
 
 function applyExplode() {
@@ -217,7 +221,8 @@ function updateOverlay() {
     const p = groups[c.key].position.clone().project(camera);
     const e = stats[c.key].extent_um;
     el.style.left = ((p.x + 1) / 2 * w) + 'px';
-    el.style.top = Math.min(hpx - 30, ((1 - p.y) / 2 * hpx) + e[2] * 0.42 * pxPerUm + 10 + (i % 2) * 26) + 'px';
+    const cy = (1 - p.y) / 2 * hpx;
+    el.style.top = (c.above ? Math.max(6, cy - (e[2] * 0.36 + e[1] * 0.4) * pxPerUm - 26) : Math.min(hpx - 30, cy + e[2] * 0.42 * pxPerUm + 10 + (i % 2) * 26)) + 'px';
   });
 }
 
@@ -234,15 +239,15 @@ function buildChips() {
   mk('all', 'All together'); CELLS.forEach((c) => mk(c.key, c.short));
   // balls: each cell as a sphere of the same volume, drawn to scale next to a red blood cell
   const d = CELLS.map((c) => Math.cbrt(6 * stats[c.key].cell_um3 / Math.PI));
-  const k = 2.4, gap = 12; let x = 4; const maxD = Math.max(...d) * k; let svg = '';
+  const big = matchMedia('(max-width:760px)').matches, fs = big ? 16 : 8, k = 2.4, gap = big ? 18 : 12; let x = 4; const maxD = Math.max(...d) * k; let svg = '';
   CELLS.forEach((c, i) => {
     const r = d[i] * k / 2; x += r;
-    svg += `<g data-key="${c.key}" style="cursor:pointer"><circle cx="${x}" cy="${maxD - r + 4}" r="${r}" fill="#9fb3c8" fill-opacity=".28" stroke="#9fb3c8" stroke-width="1.2"/><text x="${x}" y="${maxD + 15 + (i % 3) * 10}" text-anchor="middle">${c.short}</text></g>`;
+    svg += `<g data-key="${c.key}" style="cursor:pointer"><circle cx="${x}" cy="${maxD - r + 4}" r="${r}" fill="#9fb3c8" fill-opacity=".28" stroke="#9fb3c8" stroke-width="1.2"/><text x="${x}" y="${maxD + 8 + fs + (i % 3) * (fs + 2)}" font-size="${fs}" text-anchor="middle">${c.short}</text></g>`;
     x += r + gap;
   });
   const rr = 7 * k / 2; x += rr;
-  svg += `<ellipse cx="${x}" cy="${maxD - rr * 0.35 + 4}" rx="${rr}" ry="${rr * 0.35}" fill="#d9455f"/><text x="${x - 6}" y="${maxD + 35}" text-anchor="middle">red blood cell</text>`;
-  $('balls').innerHTML = `<svg viewBox="0 0 ${Math.max(x + rr + 26, 200)} ${maxD + 40}">${svg}</svg>`;
+  svg += `<ellipse cx="${x}" cy="${maxD - rr * 0.35 + 4}" rx="${rr}" ry="${rr * 0.35}" fill="#d9455f"/><text x="${x + rr}" y="${maxD + 8 + fs + (big ? 3 : 2) * (fs + 2)}" font-size="${fs}" text-anchor="end">red blood cell</text>`;
+  $('balls').innerHTML = `<svg viewBox="0 0 ${Math.max(x + rr + 26, 200)} ${maxD + 16 + (big ? 4 : 3) * (fs + 2)}">${svg}</svg>`;
   $('balls').querySelectorAll('g[data-key]').forEach((g) => g.addEventListener('click', () => show(g.dataset.key)));
   const wf = $('waffles');
   for (const c of CELLS) {

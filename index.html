@@ -6,7 +6,7 @@
 <title>Cell explorer (prototype)</title>
 <meta name="description" content="Zoom from a block of real tissue down to the organelles inside one cell. Every image, shape and number comes from electron microscopy data on OpenOrganelle.">
 <link rel="preload" href="vendor/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="top">
@@ -96,7 +96,7 @@
       <div class="ngico" id="ngIcon"></div>
       <div class="ngtext">
         <h3>See every slice at full detail</h3>
-        <p>The block above is blurry on purpose so it loads fast. This opens the whole thing, sharp, in the viewer scientists use. Scroll to move through the slices, Ctrl + scroll to zoom, drag to move.</p>
+        <p>The block above is blurry on purpose so it loads fast. This opens the whole thing, sharp, in the viewer scientists use. <span class="fine">Scroll to move through the slices, Ctrl + scroll to zoom, drag to move.</span><span class="coarse">This viewer is made for a mouse and keyboard, so it is easier on a laptop.</span></p>
       </div>
       <button type="button" id="ngOpen" class="big">Open the full data</button>
     </div>
@@ -190,6 +190,6 @@
 </footer>
 
 <script src="vendor/openseadragon.min.js"></script>
-<script type="module" src="main.js?v=8"></script>
+<script type="module" src="main.js?v=9"></script>
 </body>
 </html>
