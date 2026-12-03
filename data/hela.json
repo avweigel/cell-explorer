@@ -1,0 +1,52 @@
+{
+ "key": "hela",
+ "dataset": "jrc_hela-2",
+ "cell_um3": 2299.4,
+ "voxel_nm": [
+  41.92,
+  32.0,
+  32.0
+ ],
+ "organelles": {
+  "nucleus": {
+   "um3": 730.79,
+   "pct": 31.78
+  },
+  "mito": {
+   "um3": 115.28,
+   "pct": 5.01
+  },
+  "er": {
+   "um3": 128.29,
+   "pct": 5.58
+  },
+  "golgi": {
+   "um3": 7.45,
+   "pct": 0.32
+  },
+  "lyso": {
+   "um3": 6.87,
+   "pct": 0.3
+  },
+  "endo": {
+   "um3": 20.52,
+   "pct": 0.89
+  },
+  "ld": {
+   "um3": 1.18,
+   "pct": 0.05
+  },
+  "vesicle": {
+   "um3": 1.27,
+   "pct": 0.06
+  }
+ },
+ "name": "HeLa cell",
+ "level": "s3",
+ "touches_volume_edge": true,
+ "extent_um": [
+  47.0,
+  6.0,
+  29.9
+ ]
+}

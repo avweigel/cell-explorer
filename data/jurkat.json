@@ -1,0 +1,52 @@
+{
+ "key": "jurkat",
+ "dataset": "jrc_jurkat-1",
+ "cell_um3": 586.4,
+ "voxel_nm": [
+  27.52,
+  32.0,
+  32.0
+ ],
+ "organelles": {
+  "nucleus": {
+   "um3": 290.21,
+   "pct": 49.49
+  },
+  "mito": {
+   "um3": 30.35,
+   "pct": 5.18
+  },
+  "er": {
+   "um3": 31.04,
+   "pct": 5.29
+  },
+  "golgi": {
+   "um3": 4.21,
+   "pct": 0.72
+  },
+  "lyso": {
+   "um3": 0.01,
+   "pct": 0.0
+  },
+  "endo": {
+   "um3": 5.5,
+   "pct": 0.94
+  },
+  "ld": {
+   "um3": 2.06,
+   "pct": 0.35
+  },
+  "vesicle": {
+   "um3": 0.08,
+   "pct": 0.01
+  }
+ },
+ "name": "Jurkat T cell",
+ "level": "s3",
+ "touches_volume_edge": false,
+ "extent_um": [
+  11.2,
+  7.0,
+  18.1
+ ]
+}

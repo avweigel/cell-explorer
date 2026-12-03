@@ -1,1 +1,102 @@
-<!doctype html><meta charset="utf-8"><title>Cell explorer</title><p>Cell explorer prototype. Page coming shortly.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell explorer (prototype)</title>
+<meta name="description" content="Explore real cells in 3D. Every shape and number comes from electron microscopy data on OpenOrganelle.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="tag">Prototype for discussion</p>
+    <h1>Cell explorer</h1>
+    <p class="lede">These are real cells, not drawings. Each one was frozen, imaged slice by slice with an electron microscope, and rebuilt in 3D. Spin them, take them apart, and compare what is inside.</p>
+    <nav class="stories" aria-label="Stories">
+      <a href="#meet">1. Meet the cells</a>
+      <a href="#apart">2. Take one apart</a>
+      <a href="#predict">3. Predict, then reveal</a>
+      <a href="#how">4. How we know</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="meet" class="wrap">
+  <h2><span class="num">1</span> Meet the cells</h2>
+  <p class="sub">Four cells at the same scale. Drag to rotate, scroll or pinch to zoom. Pick one to look inside.</p>
+
+  <div class="chips" id="cellChips" role="tablist" aria-label="Choose a cell"></div>
+
+  <div class="stage">
+    <div class="viewer" id="viewer">
+      <canvas id="gl" aria-label="3D view of cells"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="scalebar" id="scalebar"><span></span><em>10 µm</em></div>
+      <div class="loading" id="loading">Loading cells… <b id="loadPct">0%</b></div>
+      <button class="reset" id="resetView" type="button">Reset view</button>
+    </div>
+
+    <aside class="panel" id="panel" aria-live="polite">
+      <div id="panelLineup">
+        <h3>Same scale, different cells</h3>
+        <p>A cell's shape and contents fit its job. Look for differences in size, in how much room the nucleus takes, and in how the insides are arranged.</p>
+        <ul class="cellList" id="cellList"></ul>
+      </div>
+      <div id="panelCell" hidden>
+        <h3 id="cellName"></h3>
+        <p id="cellBlurb"></p>
+        <p class="meta" id="cellMeta"></p>
+        <div class="toggles-head">
+          <strong>Take it apart</strong>
+          <span><button type="button" id="allOn">Show all</button><button type="button" id="allOff">Hide all</button></span>
+        </div>
+        <ul class="toggles" id="toggles"></ul>
+        <p class="note" id="cellNote"></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="predict" class="wrap">
+  <h2><span class="num">3</span> Predict, then reveal</h2>
+  <p class="sub">Make a prediction first. Then check it against the measured cells.</p>
+  <div class="quiz" id="quiz"></div>
+  <p class="caution"><strong>Read these numbers with care.</strong> Each bar is one single cell, frozen at one moment. Other cells of the same type would give somewhat different numbers. And how much space an organelle takes up does not tell you how active it is.</p>
+</section>
+
+<section id="how" class="wrap">
+  <h2><span class="num">4</span> How we know</h2>
+  <p class="sub">This is one slice through the HeLa cell, about the middle of its height. Drag the slider to see what the computer labeled in the raw microscope image. The full cell is thousands of slices like this, stacked.</p>
+  <div class="compare" id="compare">
+    <img src="img/hela_em.jpg" alt="Electron microscope slice through a HeLa cell" width="1600" height="1112">
+    <img class="over" id="overImg" src="img/hela_labels.png" alt="" width="1600" height="1112">
+    <div class="handle" id="handle"></div>
+    <div class="cmpbar"><span></span><em>5 µm</em></div>
+  </div>
+  <label class="slider">Raw image <input type="range" id="cmpRange" min="0" max="100" value="50" aria-label="Reveal labels"> Labels</label>
+  <ul class="legend" id="legend"></ul>
+</section>
+
+<section id="gaps" class="wrap">
+  <h2>What is not here yet</h2>
+  <p class="sub">Cells that are imaged and public, but only partly labeled. These would need more annotation before students could take them apart.</p>
+  <div class="locked">
+    <div><b>Heart muscle cell</b><span>Nucleus only so far</span></div>
+    <div><b>Kidney cell</b><span>Nucleus only so far</span></div>
+    <div><b>Neuron</b><span>Nucleus only so far</span></div>
+    <div><b>Liver cell (hepatocyte)</b><span>Labeled, not yet added to this page</span></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p><strong>About the data.</strong> All images, 3D shapes and numbers come from public FIB-SEM datasets on <a href="https://openorganelle.janelia.org" target="_blank" rel="noopener">OpenOrganelle</a>. The organelle labels were made by machine learning models and have not been corrected by hand for this page. Numbers were computed from those labels at reduced resolution (about 30 nm).</p>
+  <p id="sources"></p>
+  <p class="small">Prototype built for discussion. Not a finished or reviewed teaching resource.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

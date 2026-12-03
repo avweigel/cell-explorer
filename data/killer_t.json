@@ -1,0 +1,39 @@
+{
+ "key": "killer_t",
+ "dataset": "jrc_ctl-id8-2",
+ "cell_um3": 744.8,
+ "voxel_nm": [
+  32.0,
+  32.0,
+  32.0
+ ],
+ "organelles": {
+  "mito": {
+   "um3": 11.37,
+   "pct": 1.53
+  },
+  "er": {
+   "um3": 7.03,
+   "pct": 0.94
+  },
+  "lyso": {
+   "um3": 34.79,
+   "pct": 4.67
+  }
+ },
+ "name": "Killer T cell",
+ "level": "s2",
+ "not_segmented": [
+  "nucleus",
+  "golgi",
+  "endo",
+  "ld",
+  "vesicle"
+ ],
+ "touches_volume_edge": true,
+ "extent_um": [
+  16.8,
+  7.6,
+  20.5
+ ]
+}

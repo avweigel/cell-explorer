@@ -1,0 +1,52 @@
+{
+ "key": "macrophage",
+ "dataset": "jrc_macrophage-2",
+ "cell_um3": 1972.3,
+ "voxel_nm": [
+  26.88,
+  32.0,
+  32.0
+ ],
+ "organelles": {
+  "nucleus": {
+   "um3": 391.17,
+   "pct": 19.83
+  },
+  "mito": {
+   "um3": 55.73,
+   "pct": 2.83
+  },
+  "er": {
+   "um3": 202.04,
+   "pct": 10.24
+  },
+  "golgi": {
+   "um3": 12.22,
+   "pct": 0.62
+  },
+  "lyso": {
+   "um3": 17.78,
+   "pct": 0.9
+  },
+  "endo": {
+   "um3": 19.36,
+   "pct": 0.98
+  },
+  "ld": {
+   "um3": 2.81,
+   "pct": 0.14
+  },
+  "vesicle": {
+   "um3": 0.73,
+   "pct": 0.04
+  }
+ },
+ "name": "Macrophage",
+ "level": "s3",
+ "touches_volume_edge": true,
+ "extent_um": [
+  33.3,
+  6.4,
+  33.7
+ ]
+}
