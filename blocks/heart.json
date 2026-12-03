@@ -1,0 +1,1 @@
+{"key": "heart", "dataset": "jrc_mus-heart-1", "dims": [212, 197, 176], "voxel_um": 0.768, "size_um": [162.8, 151.3, 135.2], "cols": 13, "rows": 14, "nuclei": {"count": 1571, "largest_frac": 0.0034882262165698906, "vol_frac": 0.0499683299271471, "median_um3": 64.810385408}, "objects": ["nucleus"], "valid_frac": 0.62}

@@ -1,0 +1,1 @@
+{"key": "gut", "dataset": "jrc_mus-duodenum-1a", "dims": [215, 120, 79], "voxel_um": 0.512, "size_um": [110.1, 61.4, 40.4], "cols": 7, "rows": 12, "valid_frac": 0.967}

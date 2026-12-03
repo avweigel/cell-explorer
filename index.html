@@ -4,31 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cell explorer (prototype)</title>
-<meta name="description" content="Explore real cells in 3D. Every shape and number comes from electron microscopy data on OpenOrganelle.">
+<meta name="description" content="Zoom from a block of real tissue down to the organelles inside one cell. Every image, shape and number comes from electron microscopy data on OpenOrganelle.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <p class="tag">Prototype for discussion</p>
-    <h1>Cell explorer</h1>
-    <p class="lede">These are real cells, not drawings. Each one was frozen, imaged slice by slice with an electron microscope, and rebuilt in 3D. Spin them, take them apart, and compare what is inside.</p>
-    <nav class="stories" aria-label="Stories">
-      <a href="#meet">1. Meet the cells</a>
-      <a href="#apart">2. Take one apart</a>
-      <a href="#predict">3. Predict, then reveal</a>
-      <a href="#how">4. How we know</a>
+    <h1>Shrink down and look around</h1>
+    <p class="lede">This is real tissue, imaged with an electron microscope at a few billionths of a meter per pixel. Pick an organ, steer the microscope yourself, cut into the block, and open up a single cell.</p>
+    <nav class="stories" aria-label="Sections">
+      <a href="#pick">1. Pick a tissue</a>
+      <a href="#scope">2. Drive the microscope</a>
+      <a href="#block">3. Cut into the block</a>
+      <a href="#cells">4. Open up a cell</a>
+      <a href="#predict">5. Predict, then reveal</a>
     </nav>
   </div>
 </header>
 
 <main>
-<section id="meet" class="wrap">
-  <h2><span class="num">1</span> Meet the cells</h2>
-  <p class="sub">Four cells at the same scale. Drag to rotate, scroll or pinch to zoom. Pick one to look inside.</p>
+<section id="pick" class="wrap">
+  <h2><span class="num">1</span> Pick a tissue</h2>
+  <p class="sub">Ten pieces of mouse tissue, each smaller than a grain of sand. Your own organs are built from the same kinds of cells.</p>
+  <div class="tissues" id="tissuePick" role="tablist" aria-label="Choose a tissue"></div>
+</section>
 
+<section id="scope" class="wrap">
+  <h2><span class="num">2</span> Drive the microscope</h2>
+  <p class="sub">One real slice through the tissue. Zoom in until you can see inside the cells.</p>
+  <div class="stage">
+    <div class="viewer scope">
+      <div id="osd"></div>
+      <div class="scalebar"><span id="msBar"></span><em id="msBarTxt"></em></div>
+      <div class="zoombtns">
+        <button type="button" id="msIn" aria-label="Zoom in">+</button>
+        <button type="button" id="msOut" aria-label="Zoom out">−</button>
+        <button type="button" id="msHome" aria-label="Show whole slice">⌂</button>
+      </div>
+    </div>
+    <aside class="panel">
+      <h3 id="msName"></h3>
+      <p id="msBlurb"></p>
+      <div class="readout">
+        <div><small>Your view is</small><b id="msFov"></b><span id="msLike"></span></div>
+        <div><small>At this zoom, a whole mouse would be</small><b id="msMouse"></b><span>long on your screen</span></div>
+      </div>
+      <strong class="minihead">Go find</strong>
+      <ul class="spots" id="msSpots"></ul>
+      <p class="say" id="msSay"></p>
+      <div id="msLabelBox">
+        <label class="switch"><input type="checkbox" id="msLabels"> Show what the computer labeled</label>
+        <input type="range" id="msOpacity" min="10" max="100" value="55" aria-label="Label strength">
+        <ul class="legend" id="msLegend"></ul>
+      </div>
+      <p class="note" id="msNoLabels" hidden>Nothing is labeled in this slice yet. What you see is the raw image.</p>
+      <p class="meta" id="msData"></p>
+    </aside>
+  </div>
+  <div class="ruler" aria-hidden="true">
+    <div class="rulerLine"></div>
+    <div id="rulerTicks"></div>
+    <div class="you" id="rulerYou"><span>your view</span></div>
+  </div>
+</section>
+
+<section id="block" class="wrap">
+  <h2><span class="num">3</span> Cut into the block</h2>
+  <p class="sub">The slice above is one of thousands. Stacked together they make a solid block of tissue. Drag to turn it, and use the sliders to cut into it.</p>
+  <div class="stage">
+    <div class="viewer" id="blockView">
+      <canvas id="blockGl" aria-label="3D tissue block"></canvas>
+      <div class="scalebar"><span id="blockBar"></span><em id="blockBarTxt"></em></div>
+      <div class="loading" id="blockLoading">Loading the block…</div>
+      <button class="reset" id="blockReset" type="button">Reset</button>
+    </div>
+    <aside class="panel">
+      <h3 id="blockTitle"></h3>
+      <p>The gray faces are real image data. Wherever you cut, there is more tissue underneath.</p>
+      <div class="cuts">
+        <label>Cut from the front <input type="range" id="cutZ" min="0" max="100" value="100"></label>
+        <label>Cut from the side <input type="range" id="cutX" min="0" max="100" value="100"></label>
+        <label>Cut from the top <input type="range" id="cutY" min="0" max="100" value="100"></label>
+      </div>
+      <strong class="minihead">Labeled in 3D</strong>
+      <ul class="layers" id="blockLayers"></ul>
+      <p id="blockFact"></p>
+      <p class="note">The block is shown at reduced detail (about 0.5 to 0.8 µm per point) so it loads quickly. The microscope above shows the full detail.</p>
+    </aside>
+  </div>
+</section>
+
+<section id="cells" class="wrap">
+  <h2><span class="num">4</span> Open up a cell</h2>
+  <p class="sub">Single cells with their organelles labeled, all at the same scale. One comes from liver tissue. The others were grown in a dish. Pick one and take it apart.</p>
   <div class="chips" id="cellChips" role="tablist" aria-label="Choose a cell"></div>
-
   <div class="stage">
     <div class="viewer" id="viewer">
       <canvas id="gl" aria-label="3D view of cells"></canvas>
@@ -37,7 +107,6 @@
       <div class="loading" id="loading">Loading cells… <b id="loadPct">0%</b></div>
       <button class="reset" id="resetView" type="button">Reset view</button>
     </div>
-
     <aside class="panel" id="panel" aria-live="polite">
       <div id="panelLineup">
         <h3>Same scale, different cells</h3>
@@ -48,8 +117,9 @@
         <h3 id="cellName"></h3>
         <p id="cellBlurb"></p>
         <p class="meta" id="cellMeta"></p>
+        <label class="explode">Pull the parts apart <input type="range" id="explode" min="0" max="100" value="0"></label>
         <div class="toggles-head">
-          <strong>Take it apart</strong>
+          <strong>What is inside</strong>
           <span><button type="button" id="allOn">Show all</button><button type="button" id="allOff">Hide all</button></span>
         </div>
         <ul class="toggles" id="toggles"></ul>
@@ -60,43 +130,30 @@
 </section>
 
 <section id="predict" class="wrap">
-  <h2><span class="num">3</span> Predict, then reveal</h2>
+  <h2><span class="num">5</span> Predict, then reveal</h2>
   <p class="sub">Make a prediction first. Then check it against the measured cells.</p>
   <div class="quiz" id="quiz"></div>
   <p class="caution"><strong>Read these numbers with care.</strong> Each bar is one single cell, frozen at one moment. Other cells of the same type would give somewhat different numbers. And how much space an organelle takes up does not tell you how active it is.</p>
 </section>
 
-<section id="how" class="wrap">
-  <h2><span class="num">4</span> How we know</h2>
-  <p class="sub">This is one slice through the HeLa cell, about the middle of its height. Drag the slider to see what the computer labeled in the raw microscope image. The full cell is thousands of slices like this, stacked.</p>
-  <div class="compare" id="compare">
-    <img src="img/hela_em.jpg" alt="Electron microscope slice through a HeLa cell" width="1600" height="1112">
-    <img class="over" id="overImg" src="img/hela_labels.png" alt="" width="1600" height="1112">
-    <div class="handle" id="handle"></div>
-    <div class="cmpbar"><span></span><em>5 µm</em></div>
-  </div>
-  <label class="slider">Raw image <input type="range" id="cmpRange" min="0" max="100" value="50" aria-label="Reveal labels"> Labels</label>
-  <ul class="legend" id="legend"></ul>
-</section>
-
 <section id="gaps" class="wrap">
   <h2>What is not here yet</h2>
-  <p class="sub">Cells that are imaged and public, but only partly labeled. These would need more annotation before students could take them apart.</p>
+  <p class="sub">The images exist for every tissue above. What is missing is labels.</p>
   <div class="locked">
-    <div><b>Heart muscle cell</b><span>Nucleus only so far</span></div>
-    <div><b>Kidney cell</b><span>Nucleus only so far</span></div>
-    <div><b>Neuron</b><span>Nucleus only so far</span></div>
-    <div><b>Liver cell (hepatocyte)</b><span>Labeled, not yet added to this page</span></div>
+    <div><b>Organelles in most tissues</b><span>Only liver and kidney have organelle labels across a whole slice. The others have nuclei or nothing.</span></div>
+    <div><b>Whole cells in tissue</b><span>Only one liver sample has every cell outlined, so only liver cells can be lifted out and opened.</span></div>
+    <div><b>Heart, kidney, muscle and brain cells</b><span>With cell outlines and organelle labels, each of these could join the lineup in section 4.</span></div>
   </div>
 </section>
 </main>
 
 <footer class="wrap foot">
-  <p><strong>About the data.</strong> All images, 3D shapes and numbers come from public FIB-SEM datasets on <a href="https://openorganelle.janelia.org" target="_blank" rel="noopener">OpenOrganelle</a>. The organelle labels were made by machine learning models and have not been corrected by hand for this page. Numbers were computed from those labels at reduced resolution (about 30 nm).</p>
+  <p><strong>About the data.</strong> All images, 3D shapes and numbers come from public FIB-SEM datasets on <a href="https://openorganelle.janelia.org" target="_blank" rel="noopener">OpenOrganelle</a> (CC BY 4.0). Labels were made by machine learning models and have not been corrected by hand for this page. Numbers were computed from those labels at reduced resolution.</p>
   <p id="sources"></p>
   <p class="small">Prototype built for discussion. Not a finished or reviewed teaching resource.</p>
 </footer>
 
-<script type="module" src="app.js"></script>
+<script src="vendor/openseadragon.min.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>

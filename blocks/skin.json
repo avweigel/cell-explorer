@@ -1,0 +1,1 @@
+{"key": "skin", "dataset": "jrc_mus-skin-1", "dims": [180, 148, 205], "voxel_um": 0.768, "size_um": [138.2, 113.7, 157.4], "cols": 13, "rows": 16, "nuclei": {"count": 2012, "largest_frac": 0.0027105148398551076, "vol_frac": 0.10277158670938977, "median_um3": 97.11491481600001}, "objects": ["nucleus"], "valid_frac": 0.722}

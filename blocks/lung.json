@@ -1,0 +1,1 @@
+{"key": "lung", "dataset": "jrc_mus-lung-2a", "dims": [236, 120, 120], "voxel_um": 0.512, "size_um": [120.8, 61.4, 61.4], "cols": 8, "rows": 15, "valid_frac": 0.959}

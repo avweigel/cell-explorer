@@ -1,0 +1,1 @@
+{"key": "liver", "dataset": "jrc_mus-liver", "dims": [199, 198, 139], "voxel_um": 0.512, "size_um": [101.9, 101.4, 71.2], "cols": 12, "rows": 12, "nuclei": {"count": 213, "largest_frac": 0.022666143699754882, "vol_frac": 0.05992576126069008, "median_um3": 164.8361472}, "objects": ["nucleus", "vessel"], "valid_frac": 0.968}

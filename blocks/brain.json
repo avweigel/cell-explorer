@@ -1,0 +1,1 @@
+{"key": "brain", "dataset": "jrc_mus-hippocampus-1", "dims": [184, 185, 255], "voxel_um": 0.768, "size_um": [141.3, 142.1, 195.8], "cols": 16, "rows": 16, "valid_frac": 0.651}

@@ -1,0 +1,40 @@
+{
+ "key": "hepatocyte",
+ "dataset": "jrc_mus-liver-6",
+ "cell_um3": 23691.8,
+ "voxel_nm": [
+  64.0,
+  64.0,
+  64.0
+ ],
+ "organelles": {
+  "mito": {
+   "um3": 3320.8,
+   "pct": 14.02
+  },
+  "ld": {
+   "um3": 4331.6,
+   "pct": 18.28
+  },
+  "er": {
+   "um3": 1831.7,
+   "pct": 7.73
+  }
+ },
+ "name": "Liver cell",
+ "level": "s2 for numbers, s3 for shapes",
+ "cell_id": 8,
+ "not_segmented": [
+  "nucleus",
+  "golgi",
+  "lyso",
+  "endo",
+  "vesicle"
+ ],
+ "touches_volume_edge": true,
+ "extent_um": [
+  48.0,
+  36.0,
+  39.3
+ ]
+}

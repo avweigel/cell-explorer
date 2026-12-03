@@ -1,0 +1,1 @@
+{"key": "pancreas", "dataset": "jrc_mus-pancreas-4", "dims": [190, 147, 149], "voxel_um": 0.768, "size_um": [145.9, 112.9, 114.4], "cols": 11, "rows": 14, "nuclei": {"count": 2136, "largest_frac": 0.0014881811013020983, "vol_frac": 0.11709992414061669, "median_um3": 77.96372275200001}, "objects": ["nucleus"], "valid_frac": 0.926}

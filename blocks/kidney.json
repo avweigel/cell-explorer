@@ -1,0 +1,1 @@
+{"key": "kidney", "dataset": "jrc_mus-kidney", "dims": [127, 83, 231], "voxel_um": 0.768, "size_um": [97.5, 63.7, 177.4], "cols": 12, "rows": 20, "nuclei": {"count": 832, "largest_frac": 0.003778308431372769, "vol_frac": 0.08747422484878838, "median_um3": 82.216747008}, "objects": ["nucleus"], "valid_frac": 0.864}

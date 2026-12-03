@@ -5,6 +5,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 const ORG = {
   cell:    { name: 'Cell surface',          color: '#9fb3c8', blurb: 'The outer membrane. It controls what gets in and out.' },
   nucleus: { name: 'Nucleus',               color: '#5b7bd5', blurb: 'Holds the DNA.' },
+  ne:      { name: 'Nuclear envelope',      color: '#5b7bd5', blurb: 'The double membrane around the nucleus.' },
   mito:    { name: 'Mitochondria',          color: '#e4572e', blurb: 'Convert energy from food into a form the cell can use.' },
   er:      { name: 'Endoplasmic reticulum', color: '#f2c14e', blurb: 'Makes proteins and lipids.' },
   golgi:   { name: 'Golgi',                 color: '#b565d8', blurb: 'Sorts and packages proteins.' },
@@ -13,16 +14,19 @@ const ORG = {
   ld:      { name: 'Lipid droplets',        color: '#8bc34a', blurb: 'Store fat.' },
   vesicle: { name: 'Vesicles',              color: '#ff8fb1', blurb: 'Small transport packages.' },
 };
-const ORDER = ['cell', 'nucleus', 'mito', 'er', 'golgi', 'lyso', 'endo', 'ld', 'vesicle'];
+const ORDER = ['cell', 'nucleus', 'ne', 'mito', 'er', 'golgi', 'lyso', 'endo', 'ld', 'vesicle'];
 
-const CELLS = [
+let CELLS = [
+  { key: 'hepatocyte', short: 'Liver cell',
+    blurb: 'A hepatocyte lifted out of a block of mouse liver. Unlike the others here, it grew inside a real organ, pressed against its neighbors.',
+    note: 'This liver sample carries a lot of fat. The large green lipid droplets belong to this sample, not to every liver cell. Only the thin envelope around the nucleus is labeled, so the nucleus shows up as a hollow shell with no percentage. Golgi, lysosomes and endosomes are not labeled.' },
   { key: 'hela', short: 'HeLa cell',
     blurb: 'A human cancer cell line, descended from cells taken from Henrietta Lacks in 1951 and grown in labs ever since. It lies flat on its dish, like a fried egg.',
     note: 'Its thin outer edges were trimmed where they touched neighboring cells.' },
   { key: 'macrophage', short: 'Macrophage',
     blurb: 'A human immune cell (THP-1 line). Macrophages crawl around, then engulf and digest microbes and debris.',
     note: '' },
-  { key: 'killer_t', short: 'Killer T cell',
+  { key: 'killer_t', short: 'Killer T cell', quiz: false,
     blurb: 'An immune cell caught in the act of attacking a cancer cell. Killer T cells carry toxic cargo in lysosome-like granules and release it onto their target.',
     note: 'Only mitochondria, ER and lysosomes are labeled in this dataset. The nucleus is there, it is just not labeled yet.' },
   { key: 'jurkat', short: 'Jurkat T cell',
@@ -42,7 +46,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2230, 1.15));
 const key = new THREE.DirectionalLight(0xffffff, 1.5); camera.add(key); key.position.set(0.4, 0.8, 1); scene.add(camera);
 
 let viewH = 60;            // world units (µm) visible vertically at zoom 1
-let mode = 'lineup', current = null, dirty = true;
+let mode = 'lineup', current = null, dirty = true, explode = 0;
 const groups = {};         // key -> THREE.Group
 const stats = {};          // key -> json
 const hidden = new Set();  // organelles switched off (kept across cells)
@@ -98,22 +102,37 @@ function layoutLineup() {
   frame(total, maxZ * 0.95);
 }
 
+function applyExplode() {
+  if (!current) return;
+  const g = groups[current], e = stats[current].extent_um;
+  const parts = g.children.filter((m) => m.name !== 'cell' && m.visible);
+  const step = e[0] * 0.75 * explode;
+  parts.forEach((m, i) => { m.position.x = (i - (parts.length - 1) / 2) * step; });
+  g.children.forEach((m) => { if (m.name === 'cell' || !m.visible) m.position.x = 0; });
+  const shell = g.children.find((m) => m.name === 'cell'); if (shell) shell.material.opacity = 0.16 * (1 - explode);
+  const a = viewer.clientWidth / viewer.clientHeight;
+  const w = e[0] + step * Math.max(0, parts.length - 1);
+  viewH = Math.max(Math.max(e[2] * 0.95, e[1] * 1.5), w / a) * 1.12; size();
+}
+
 function applyVisibility() {
   for (const c of CELLS) for (const m of groups[c.key].children) m.visible = !hidden.has(m.name);
-  dirty = true;
+  applyExplode(); dirty = true;
 }
 
 function show(keyOrNull) {
   current = keyOrNull; mode = current ? 'cell' : 'lineup';
   document.querySelectorAll('#cellChips button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === (current || 'all'))));
   $('panelLineup').hidden = !!current; $('panelCell').hidden = !current;
+  explode = 0; $('explode').value = 0;
+  for (const c of CELLS) for (const m of groups[c.key].children) { m.position.x = 0; if (m.name === 'cell') m.material.opacity = 0.16; }
   if (!current) { layoutLineup(); $('labels').style.display = ''; return; }
   $('labels').style.display = 'none';
   for (const c of CELLS) { groups[c.key].visible = c.key === current; groups[c.key].position.set(0, 0, 0); }
   const s = stats[current], c = CELLS.find((k) => k.key === current), e = s.extent_um;
   frame(e[0], Math.max(e[2] * 0.95, e[1] * 1.5));
   $('cellName').textContent = c.short; $('cellBlurb').textContent = c.blurb;
-  $('cellMeta').textContent = `About ${Math.round(e[0])} × ${Math.round(e[2])} µm across and ${Math.round(e[1])} µm tall. Volume about ${Math.round(s.cell_um3 / 10) * 10} µm³. Dataset ${s.dataset}.`;
+  $('cellMeta').textContent = `About ${Math.round(e[0])} × ${Math.round(e[2])} µm across and ${Math.round(e[1])} µm tall. Volume about ${(Math.round(s.cell_um3 / 10) * 10).toLocaleString('en-US')} µm³. Dataset ${s.dataset}.`;
   const notes = [c.note];
   if (s.touches_volume_edge) notes.push('Part of this cell reaches the edge of the imaged block, so it is slightly cut off.');
   $('cellNote').textContent = notes.filter(Boolean).join(' ');
@@ -124,7 +143,7 @@ function buildToggles() {
   const s = stats[current], ul = $('toggles'); ul.innerHTML = '';
   const present = new Set(groups[current].children.map((m) => m.name));
   for (const o of ORDER) {
-    if (!present.has(o) && !(o in s.organelles)) continue;
+    if (!present.has(o)) continue;
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.setAttribute('aria-pressed', String(!hidden.has(o)));
     const pct = o === 'cell' ? null : s.organelles[o]?.pct;
@@ -152,7 +171,7 @@ function updateOverlay() {
     const p = groups[c.key].position.clone().project(camera);
     const e = stats[c.key].extent_um;
     el.style.left = ((p.x + 1) / 2 * w) + 'px';
-    el.style.top = Math.min(hpx - 30, ((1 - p.y) / 2 * hpx) + e[2] * 0.42 * pxPerUm + 10) + 'px';
+    el.style.top = Math.min(hpx - 30, ((1 - p.y) / 2 * hpx) + e[2] * 0.42 * pxPerUm + 10 + (i % 2) * 26) + 'px';
   });
 }
 
@@ -166,14 +185,13 @@ new ResizeObserver(size).observe(viewer);
 function buildChips() {
   const box = $('cellChips');
   const mk = (k, label) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.key = k; b.textContent = label; b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(k === 'all' ? null : k)); box.append(b); };
-  mk('all', 'All four'); CELLS.forEach((c) => mk(c.key, c.short));
+  mk('all', 'All together'); CELLS.forEach((c) => mk(c.key, c.short));
   const list = $('cellList');
   for (const c of CELLS) {
     const s = stats[c.key], li = document.createElement('li');
-    li.innerHTML = `<b>${c.short}</b><span>about ${Math.round(s.cell_um3 / 10) * 10} µm³</span>`;
+    li.innerHTML = `<b>${c.short}</b><span>about ${(Math.round(s.cell_um3 / 10) * 10).toLocaleString('en-US')} µm³</span>`;
     li.addEventListener('click', () => show(c.key)); list.append(li);
   }
-  $('sources').innerHTML = 'Datasets: ' + CELLS.map((c) => `<a href="https://openorganelle.janelia.org/datasets/${stats[c.key].dataset}" target="_blank" rel="noopener">${stats[c.key].dataset}</a> (${c.short})`).join(', ') + '.';
 }
 
 /* ---------- Story 3: predict, then reveal ---------- */
@@ -187,14 +205,15 @@ const QUIZ = [
 ];
 function buildQuiz() {
   const box = $('quiz');
-  const pool = CELLS.filter((c) => !(stats[c.key].not_segmented || []).includes('nucleus'));
+  const pool = CELLS.filter((c) => c.quiz !== false);
   for (const item of QUIZ) {
     const vals = pool.map((c) => ({ c, v: stats[c.key].organelles[item.o]?.pct })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
+    const qpool = vals.map((x) => x.c);
     const close = (vals[0].v - vals[1].v) / vals[0].v < 0.15;
     const d = document.createElement('div'); d.className = 'q';
     d.innerHTML = `<h3>${item.q}</h3><div class="opts"></div><div class="res" hidden></div>`;
     const opts = d.querySelector('.opts'), res = d.querySelector('.res');
-    for (const c of pool) {
+    for (const c of CELLS.filter((k) => qpool.includes(k))) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = c.short;
       b.addEventListener('click', () => {
         opts.querySelectorAll('.opt').forEach((x) => { x.disabled = true; if (x.textContent === vals[0].c.short && !close) x.classList.add('right'); });
@@ -213,24 +232,17 @@ function buildQuiz() {
   }
 }
 
-/* ---------- Story 4: EM slice to labels ---------- */
-function buildCompare() {
-  const r = $('cmpRange'), over = $('overImg'), h = $('handle');
-  const set = () => { const v = r.value; over.style.clipPath = `inset(0 0 0 ${100 - v}%)`; h.style.left = (100 - v) + '%'; };
-  r.addEventListener('input', set); set();
-  const bar = document.querySelector('.cmpbar span');
-  const fit = () => { bar.style.width = ($('compare').clientWidth * 5 / 48.0) + 'px'; };   // image spans 48.0 µm
-  new ResizeObserver(fit).observe($('compare')); fit();
-  $('legend').innerHTML = ORDER.filter((o) => o !== 'cell').map((o) => `<li><i style="background:${ORG[o].color}"></i>${ORG[o].name}</li>`).join('');
-}
-
 /* ---------- boot ---------- */
-(async function boot() {
-  buildCompare();
-  const prog = {}; const totalMB = CELLS.length;
+let started = false;
+export async function initCells() {
+  if (started) return; started = true;
+  // keep only cells whose data files exist
+  const ok = await Promise.all(CELLS.map((c) => fetch(`data/${c.key}.json`, { method: 'HEAD' }).then((r) => r.ok).catch(() => false)));
+  CELLS = CELLS.filter((c, i) => ok[i]);
+  const prog = {};
   try {
     await Promise.all(CELLS.map((c) => loadCell(c, (e) => {
-      if (e.total) { prog[c.key] = e.loaded / e.total; $('loadPct').textContent = Math.round(100 * Object.values(prog).reduce((a, b) => a + b, 0) / totalMB) + '%'; }
+      if (e.total) { prog[c.key] = e.loaded / e.total; $('loadPct').textContent = Math.round(100 * Object.values(prog).reduce((a, b) => a + b, 0) / CELLS.length) + '%'; }
     })));
   } catch (err) {
     $('loading').textContent = 'The 3D cells could not be loaded. If you opened this file directly, use the web link instead.';
@@ -239,7 +251,8 @@ function buildCompare() {
   $('loading').remove();
   buildChips(); buildQuiz(); size(); show(null); tick();
   $('resetView').addEventListener('click', () => show(current));
+  $('explode').addEventListener('input', (e) => { explode = e.target.value / 100; applyExplode(); });
   $('allOn').addEventListener('click', () => { hidden.clear(); applyVisibility(); buildToggles(); });
   $('allOff').addEventListener('click', () => { ORDER.forEach((o) => hidden.add(o)); applyVisibility(); buildToggles(); });
-  document.querySelector('a[href="#apart"]').addEventListener('click', (ev) => { ev.preventDefault(); show('hela'); $('meet').scrollIntoView(); });
-})();
+}
+export function cellDatasets() { return CELLS.map((c) => ({ name: c.short, dataset: stats[c.key]?.dataset })).filter((x) => x.dataset); }
