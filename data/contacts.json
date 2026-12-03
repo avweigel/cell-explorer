@@ -1,0 +1,20 @@
+{
+ "hela": {
+  "endo_er": 0.38,
+  "endo_golgi": 0.043,
+  "endo_mt": 0.054,
+  "er_golgi": 0.432,
+  "er_mito": 0.913,
+  "er_mt": 0.518,
+  "er_pm": 0.254,
+  "er_ribo": 3.43,
+  "er_vesicle": 0.145,
+  "golgi_mt": 0.009,
+  "golgi_vesicle": 0.033,
+  "mito_mt": 0.041,
+  "mito_pm": 0.034,
+  "mt_nucleus": 0.048,
+  "mt_pm": 0.014,
+  "mt_vesicle": 0.018
+ }
+}

@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { ORGANELLE_ICONS, THING_ICONS } from './icons.js';
 
 const ORG = {
   cell:    { name: 'Cell surface',          color: '#9fb3c8', blurb: 'The outer membrane. It controls what gets in and out.' },
@@ -43,17 +44,19 @@ const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -2000, 2000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.enablePan = false; controls.minZoom = 0.4; controls.maxZoom = 12;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x1a2230, 1.15));
+renderer.localClippingEnabled = true;
+const slicePlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e6);
 const key = new THREE.DirectionalLight(0xffffff, 1.5); camera.add(key); key.position.set(0.4, 0.8, 1); scene.add(camera);
 
 let viewH = 60;            // world units (µm) visible vertically at zoom 1
-let mode = 'lineup', current = null, dirty = true, explode = 0;
+let mode = 'lineup', current = null, dirty = true, explode = 0, picked = null;
 const groups = {};         // key -> THREE.Group
 const stats = {};          // key -> json
 const hidden = new Set();  // organelles switched off (kept across cells)
 
 function material(o) {
-  if (o === 'cell') return new THREE.MeshStandardMaterial({ color: ORG.cell.color, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 });
-  return new THREE.MeshStandardMaterial({ color: ORG[o].color, roughness: 0.75, metalness: 0.0, side: THREE.DoubleSide });
+  if (o === 'cell') return new THREE.MeshStandardMaterial({ color: ORG.cell.color, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9, clippingPlanes: [slicePlane] });
+  return new THREE.MeshStandardMaterial({ color: ORG[o].color, roughness: 0.75, metalness: 0.0, side: THREE.DoubleSide, transparent: true, opacity: 1, clippingPlanes: [slicePlane] });
 }
 
 async function loadCell(c, onProgress) {
@@ -124,7 +127,8 @@ function show(keyOrNull) {
   current = keyOrNull; mode = current ? 'cell' : 'lineup';
   document.querySelectorAll('#cellChips button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === (current || 'all'))));
   $('panelLineup').hidden = !!current; $('panelCell').hidden = !current;
-  explode = 0; $('explode').value = 0;
+  explode = 0; $('explode').value = 0; $('slice').value = 100; slicePlane.constant = 1e6; setPicked(null);
+  $('cellTools').hidden = !current;
   for (const c of CELLS) for (const m of groups[c.key].children) { m.position.x = 0; if (m.name === 'cell') m.material.opacity = 0.16; }
   if (!current) { layoutLineup(); $('labels').style.display = ''; return; }
   $('labels').style.display = 'none';
@@ -136,28 +140,70 @@ function show(keyOrNull) {
   const notes = [c.note];
   if (s.touches_volume_edge) notes.push('Part of this cell reaches the edge of the imaged block, so it is slightly cut off.');
   $('cellNote').textContent = notes.filter(Boolean).join(' ');
+  $('cellWaffle').innerHTML = waffle(current); $('cellWaffle').insertAdjacentHTML('afterend', '');
   buildToggles();
 }
 
+function squares(key) {
+  // how many of 100 squares each organelle gets (largest remainder, so tiny ones still show when they round up)
+  const o = stats[key].organelles, list = ORDER.filter((k) => o[k] && o[k].pct != null).map((k) => ({ k, n: Math.round(o[k].pct) }));
+  return list.filter((x) => x.n > 0);
+}
+function waffle(key) {
+  const sq = squares(key); let cells = '';
+  for (const x of sq) cells += `<i style="background:${ORG[x.k].color}" title="${ORG[x.k].name}"></i>`.repeat(x.n);
+  const used = sq.reduce((a, x) => a + x.n, 0);
+  cells += '<i title="Everything else"></i>'.repeat(Math.max(0, 100 - used));
+  return cells;
+}
+function waffleLegend(keys) {
+  const seen = new Set(); keys.forEach((k) => squares(k).forEach((x) => seen.add(x.k)));
+  return ORDER.filter((k) => seen.has(k)).map((k) => `<span><span class="ico">${ORGANELLE_ICONS[k]}</span>${ORG[k].name}</span>`).join('') + '<span><i style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#2a313c"></i>Everything else</span>';
+}
+
 function buildToggles() {
-  const s = stats[current], ul = $('toggles'); ul.innerHTML = '';
+  const ul = $('toggles'); ul.innerHTML = '';
   const present = new Set(groups[current].children.map((m) => m.name));
   for (const o of ORDER) {
     if (!present.has(o)) continue;
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.setAttribute('aria-pressed', String(!hidden.has(o)));
-    const pct = o === 'cell' ? null : s.organelles[o]?.pct;
-    const pctTxt = pct == null ? '' : (pct < 0.1 ? '<0.1%' : pct.toFixed(1) + '%');
-    b.innerHTML = `<span class="sw" style="background:${ORG[o].color}"></span><span class="nm">${ORG[o].name}<small>${ORG[o].blurb}</small></span><span class="pc">${pctTxt}</span>` +
-      (pct == null ? '' : `<span class="bar"><i style="width:${Math.min(100, pct * 2)}%;background:${ORG[o].color}"></i></span>`);
-    b.title = pct == null ? '' : `${pctTxt} of this cell's volume`;
+    b.innerHTML = `<span class="ico">${ORGANELLE_ICONS[o]}</span><span class="nm">${ORG[o].name}<small>${ORG[o].blurb}</small></span><span class="pc"></span>`;
     b.addEventListener('click', () => { hidden.has(o) ? hidden.delete(o) : hidden.add(o); b.setAttribute('aria-pressed', String(!hidden.has(o))); applyVisibility(); });
     li.append(b); ul.append(li);
   }
-  const li = document.createElement('li'); li.className = 'note';
-  li.textContent = 'Percentages are the share of this cell\'s volume. Bars are drawn to 50%.';
-  ul.append(li);
+  const old = document.querySelector('#panelCell .wlegend'); if (old) old.remove();
+  $('cellWaffle').insertAdjacentHTML('afterend', `<div class="wlegend">${waffleLegend([current])}</div>`);
 }
+
+/* ---------- tap a part to find out what it is ---------- */
+function setPicked(o) {
+  picked = o;
+  for (const c of CELLS) for (const m of groups[c.key].children) {
+    if (m.name === 'cell') continue;
+    m.material.opacity = !o || m.name === o ? 1 : 0.08; m.material.depthWrite = !o || m.name === o;
+  }
+  const box = $('picked');
+  if (!o || !current) { box.hidden = true; dirty = true; return; }
+  const n = squares(current).find((x) => x.k === o);
+  const share = n ? `In this cell it fills about ${n.n} of every 100 squares.` : (stats[current].organelles[o] ? 'In this cell it fills less than 1 of every 100 squares.' : '');
+  box.innerHTML = `<span class="ico">${ORGANELLE_ICONS[o]}</span><div><b>${ORG[o].name}</b><span>${ORG[o].blurb} ${share}</span></div><button type="button">Show everything again</button>`;
+  box.querySelector('button').addEventListener('click', () => setPicked(null));
+  box.hidden = false; dirty = true;
+}
+const ray = new THREE.Raycaster(); let downAt = null;
+canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  if (mode === 'lineup') {
+    for (const c of CELLS) { if (ray.intersectObject(groups[c.key], true).length) { show(c.key); return; } }
+    return;
+  }
+  const hits = ray.intersectObject(groups[current], true).filter((h) => h.object.visible && h.object.name !== 'cell' && h.point.z <= slicePlane.constant + 0.01 && (!picked || h.object.name === picked));
+  setPicked(hits.length ? hits[0].object.name : null);
+});
 
 function updateOverlay() {
   const hpx = viewer.clientHeight, pxPerUm = hpx / (viewH / camera.zoom);
@@ -186,12 +232,25 @@ function buildChips() {
   const box = $('cellChips');
   const mk = (k, label) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.key = k; b.textContent = label; b.setAttribute('role', 'tab'); b.addEventListener('click', () => show(k === 'all' ? null : k)); box.append(b); };
   mk('all', 'All together'); CELLS.forEach((c) => mk(c.key, c.short));
-  const list = $('cellList');
+  // balls: each cell as a sphere of the same volume, drawn to scale next to a red blood cell
+  const d = CELLS.map((c) => Math.cbrt(6 * stats[c.key].cell_um3 / Math.PI));
+  const k = 2.4, gap = 12; let x = 4; const maxD = Math.max(...d) * k; let svg = '';
+  CELLS.forEach((c, i) => {
+    const r = d[i] * k / 2; x += r;
+    svg += `<g data-key="${c.key}" style="cursor:pointer"><circle cx="${x}" cy="${maxD - r + 4}" r="${r}" fill="#9fb3c8" fill-opacity=".28" stroke="#9fb3c8" stroke-width="1.2"/><text x="${x}" y="${maxD + 15 + (i % 3) * 10}" text-anchor="middle">${c.short}</text></g>`;
+    x += r + gap;
+  });
+  const rr = 7 * k / 2; x += rr;
+  svg += `<ellipse cx="${x}" cy="${maxD - rr * 0.35 + 4}" rx="${rr}" ry="${rr * 0.35}" fill="#d9455f"/><text x="${x}" y="${maxD + 15}" text-anchor="middle">red blood cell</text>`;
+  $('balls').innerHTML = `<svg viewBox="0 0 ${Math.max(x + rr + 26, 200)} ${maxD + 40}">${svg}</svg>`;
+  $('balls').querySelectorAll('g[data-key]').forEach((g) => g.addEventListener('click', () => show(g.dataset.key)));
+  const wf = $('waffles');
   for (const c of CELLS) {
-    const s = stats[c.key], li = document.createElement('li');
-    li.innerHTML = `<b>${c.short}</b><span>about ${(Math.round(s.cell_um3 / 10) * 10).toLocaleString('en-US')} µm³</span>`;
-    li.addEventListener('click', () => show(c.key)); list.append(li);
+    const f = document.createElement('figure');
+    f.innerHTML = `<div class="waffle">${waffle(c.key)}</div><figcaption>${c.short}</figcaption>`;
+    f.addEventListener('click', () => show(c.key)); wf.append(f);
   }
+  wf.insertAdjacentHTML('afterend', `<div class="wlegend">${waffleLegend(CELLS.map((c) => c.key))}</div>`);
 }
 
 /* ---------- Story 3: predict, then reveal ---------- */
@@ -211,7 +270,7 @@ function buildQuiz() {
     const qpool = vals.map((x) => x.c);
     const close = (vals[0].v - vals[1].v) / vals[0].v < 0.15;
     const d = document.createElement('div'); d.className = 'q';
-    d.innerHTML = `<h3>${item.q}</h3><div class="opts"></div><div class="res" hidden></div>`;
+    d.innerHTML = `<h3><span class="ico">${ORGANELLE_ICONS[item.o]}</span>${item.q}</h3><div class="opts"></div><div class="res" hidden></div>`;
     const opts = d.querySelector('.opts'), res = d.querySelector('.res');
     for (const c of CELLS.filter((k) => qpool.includes(k))) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = c.short;
@@ -252,6 +311,7 @@ export async function initCells() {
   buildChips(); buildQuiz(); size(); show(null); tick();
   $('resetView').addEventListener('click', () => show(current));
   $('explode').addEventListener('input', (e) => { explode = e.target.value / 100; applyExplode(); });
+  $('slice').addEventListener('input', (e) => { if (!current) return; const d = stats[current].extent_um[2]; slicePlane.constant = e.target.value >= 100 ? 1e6 : -d / 2 + d * (e.target.value / 100); dirty = true; });
   $('allOn').addEventListener('click', () => { hidden.clear(); applyVisibility(); buildToggles(); });
   $('allOff').addEventListener('click', () => { ORDER.forEach((o) => hidden.add(o)); applyVisibility(); buildToggles(); });
 }

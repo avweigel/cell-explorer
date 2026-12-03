@@ -1,28 +1,74 @@
 import { TISSUES } from './tissues.js';
+import { TISSUE_ICONS, ORGANELLE_ICONS, THING_ICONS } from './icons.js';
 import { initMicroscope, showTissue } from './microscope.js';
 import { initBlock, showBlock } from './block.js';
 import { initCells, cellDatasets } from './cells.js';
+import { initGraph } from './graph.js';
 
 const $ = (id) => document.getElementById(id);
-let blockReady = false, blockTissue = null, current = null;
+let blockReady = false, current = null;
+
+// Where each organ sits on the cartoon mouse (percent of the picture, head on the left).
+const SPOT = { brain: [23, 42], thymus: [34, 62], lung: [40, 46], heart: [42, 70], liver: [50, 60], pancreas: [56, 42],
+  kidney: [63, 52], gut: [61, 74], muscle: [74, 68], skin: [52, 24] };
+
+function ladder() {
+  const t = current || TISSUES[0];
+  const steps = [
+    { href: '#pick', ico: THING_ICONS.mouse, wide: true, name: 'A mouse', size: 'about 8 cm' },
+    { times: 10 },
+    { href: '#pick', ico: TISSUE_ICONS[t.key], name: t.name, size: 'about 1 cm' },
+    { times: 100 },
+    { href: '#block', ico: THING_ICONS.block, name: 'A block of tissue', size: 'about 0.1 mm' },
+    { times: 5 },
+    { href: '#cells', ico: ORGANELLE_ICONS.cell, name: 'One cell', size: 'about 20 µm' },
+    { times: 20 },
+    { href: '#cells', ico: ORGANELLE_ICONS.mito, name: 'One organelle', size: 'about 1 µm' },
+  ];
+  $('ladder').innerHTML = steps.map((s) => s.times
+    ? `<div class="step"><i>›</i>${s.times}× smaller</div>`
+    : `<a href="${s.href}"><span class="ico ${s.wide ? 'wide' : ''}">${s.ico}</span><b>${s.name}</b><small>${s.size}</small></a>`).join('');
+}
 
 function pick(t, scroll) {
   current = t;
-  document.querySelectorAll('#tissuePick button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === t.key)));
-  showTissue(t);
-  if (blockReady) { blockTissue = t; showBlock(t); }
+  document.querySelectorAll('#tissuePick button, #mouseMap button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.key === t.key)));
+  showTissue(t); ladder(); resetNg();
+  if (blockReady) showBlock(t);
   if (scroll) $('scope').scrollIntoView({ behavior: 'smooth' });
 }
 
-async function buildPicker() {
+function buildPicker() {
+  const map = $('mouseMap'); map.innerHTML = THING_ICONS.mouse;
   const box = $('tissuePick');
   for (const t of TISSUES) {
-    const info = await fetch(`tiles/${t.key}/info.json`).then((r) => r.json());
+    const m = document.createElement('button'); m.type = 'button'; m.dataset.key = t.key; m.setAttribute('aria-label', t.name);
+    m.style.left = SPOT[t.key][0] + '%'; m.style.top = SPOT[t.key][1] + '%';
+    m.innerHTML = TISSUE_ICONS[t.key] + `<span>${t.name}</span>`;
+    m.addEventListener('click', () => pick(t, true)); map.append(m);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.key = t.key; b.setAttribute('role', 'tab');
-    b.innerHTML = `<img src="tiles/${t.key}/em/${info.maxLevel - 4}/0_0.jpg" alt="" loading="lazy"><span>${t.name}</span>`;
-    b.addEventListener('click', () => pick(t, true));
-    box.append(b);
+    b.innerHTML = `<span class="ico">${TISSUE_ICONS[t.key]}</span><span class="nm">${t.name}</span>`;
+    b.addEventListener('click', () => pick(t, true)); box.append(b);
   }
+}
+
+/* ---------- Neuroglancer (loaded only when asked for) ---------- */
+function ngUrl(t) {
+  const state = {
+    layers: [{ type: 'image', source: `zarr://s3://janelia-cosem-datasets/${t.dataset}/${t.dataset}.zarr/recon-1/em/${t.em || 'fibsem-uint8'}`, name: t.name }],
+    layout: 'xy', crossSectionScale: 6, showAxisLines: false, showDefaultAnnotations: false, showSlices: false, selectedLayer: { visible: false },
+  };
+  return 'https://neuroglancer-demo.appspot.com/#!' + encodeURIComponent(JSON.stringify(state));
+}
+function resetNg() {
+  const w = $('ngWrap'); const f = w.querySelector('iframe'); if (f) f.remove();
+  $('ngStart').hidden = false; $('ngIcon').innerHTML = TISSUE_ICONS[current.key];
+  $('ngOpen').textContent = `Open the full ${current.name.toLowerCase()} data`;
+}
+function openNg() {
+  $('ngStart').hidden = true;
+  const f = document.createElement('iframe'); f.src = ngUrl(current); f.title = `Neuroglancer view of ${current.name}`; f.allow = 'fullscreen';
+  $('ngWrap').append(f);
 }
 
 function whenVisible(el, fn) {
@@ -30,14 +76,16 @@ function whenVisible(el, fn) {
   io.observe(el);
 }
 
-(async function boot() {
+(function boot() {
   initMicroscope();
-  await buildPicker();
+  buildPicker();
+  $('ngOpen').addEventListener('click', openNg);
   pick(TISSUES[0], false);
-  whenVisible($('block'), () => { initBlock(); blockReady = true; blockTissue = current; showBlock(current); });
+  whenVisible($('block'), () => { initBlock(); blockReady = true; showBlock(current); });
   whenVisible($('cells'), async () => {
     await initCells();
     $('sources').innerHTML = 'Datasets used. Tissues: ' + TISSUES.map((t) => `<a href="https://openorganelle.janelia.org/datasets/${t.dataset}" target="_blank" rel="noopener">${t.dataset}</a>`).join(', ') +
       '. Cells: ' + cellDatasets().map((c) => `<a href="https://openorganelle.janelia.org/datasets/${c.dataset}" target="_blank" rel="noopener">${c.dataset}</a>`).join(', ') + '.';
   });
+  whenVisible($('touch'), initGraph);
 })();

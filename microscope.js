@@ -1,5 +1,7 @@
 // Pan-and-zoom EM viewer built on OpenSeadragon (loaded as a global from vendor/).
 import { SIZES, LABEL_COLORS, LABEL_NAMES } from './tissues.js';
+import { TISSUE_ICONS, ORGANELLE_ICONS, THING_ICONS } from './icons.js';
+const SIZE_ICONS = [THING_ICONS.hair, ORGANELLE_ICONS.cell, THING_ICONS.rbc, THING_ICONS.bacterium, ORGANELLE_ICONS.mito, THING_ICONS.virus, ORGANELLE_ICONS.pm];
 
 const $ = (id) => document.getElementById(id);
 let viewer = null, info = null, labelItem = null, tissue = null;
@@ -48,7 +50,7 @@ function buildRuler() {
   SIZES.forEach((s, i) => {
     const el = document.createElement('div'); el.className = 'tick' + (i % 2 ? ' low' : '');
     el.style.left = ((Math.log10(s.um) - lo) / (hi - lo) * 100) + '%';
-    el.innerHTML = `<i></i><span>${s.name}<br><b>${fmtLen(s.um)}</b></span>`;
+    el.innerHTML = `<span class="ico" style="width:30px;height:30px">${SIZE_ICONS[i]}</span><i></i><span>${s.name}<br><b>${fmtLen(s.um)}</b></span>`;
     box.append(el);
   });
 }
@@ -85,12 +87,12 @@ export async function showTissue(t) {
     }
     readout();
   });
-  $('msName').textContent = t.name; $('msBlurb').textContent = t.blurb;
+  $('msName').textContent = t.name; $('msBlurb').textContent = t.blurb; $('msIcon').innerHTML = `<span class="ico">${TISSUE_ICONS[t.key]}</span>`;
   $('msSay').textContent = 'Scroll or pinch to zoom, drag to move. Or jump to something below.';
   const has = info.labels.length > 0;
   $('msLabelBox').hidden = !has; $('msNoLabels').hidden = has;
-  $('msLegend').innerHTML = info.labels.map((l) => `<li><i style="background:${LABEL_COLORS[l]}"></i>${LABEL_NAMES[l]}</li>`).join('');
-  $('msData').innerHTML = `Dataset <a href="https://openorganelle.janelia.org/datasets/${t.dataset}" target="_blank" rel="noopener">${t.dataset}</a>. One slice, ${Math.round(info.width * info.nm_per_px / 1000)} × ${Math.round(info.height * info.nm_per_px / 1000)} µm, shown at ${info.nm_per_px} nm per pixel.`;
+  $('msLegend').innerHTML = info.labels.map((l) => `<li><span class="ico" style="width:22px;height:22px">${ORGANELLE_ICONS[l]}</span>${LABEL_NAMES[l]}</li>`).join('');
+  $('msData').innerHTML = `From dataset <a href="https://openorganelle.janelia.org/datasets/${t.dataset}" target="_blank" rel="noopener">${t.dataset}</a>. One slice, ${Math.round(info.width * info.nm_per_px / 1000)} × ${Math.round(info.height * info.nm_per_px / 1000)} µm, shown at ${info.nm_per_px} nm per pixel.`;
   const ul = $('msSpots'); ul.innerHTML = '';
   for (const s of t.spots) {
     const li = document.createElement('li'), b = document.createElement('button');

@@ -12,27 +12,22 @@
   <div class="wrap">
     <p class="tag">Prototype for discussion</p>
     <h1>Shrink down and look around</h1>
-    <p class="lede">This is real tissue, imaged with an electron microscope at a few billionths of a meter per pixel. Pick an organ, steer the microscope yourself, cut into the block, and open up a single cell.</p>
-    <nav class="stories" aria-label="Sections">
-      <a href="#pick">1. Pick a tissue</a>
-      <a href="#scope">2. Drive the microscope</a>
-      <a href="#block">3. Cut into the block</a>
-      <a href="#cells">4. Open up a cell</a>
-      <a href="#predict">5. Predict, then reveal</a>
-    </nav>
+    <p class="lede">Real pictures of real tissue. Start with a mouse, pick an organ, and keep zooming until you are inside a single cell.</p>
+    <div class="ladder" id="ladder" aria-label="From big to small"></div>
   </div>
 </header>
 
 <main>
 <section id="pick" class="wrap">
-  <h2><span class="num">1</span> Pick a tissue</h2>
-  <p class="sub">Ten pieces of mouse tissue, each smaller than a grain of sand. Your own organs are built from the same kinds of cells.</p>
+  <h2><span class="num">1</span> Pick an organ</h2>
+  <p class="sub">Tap an organ on the mouse. Each one is a tiny piece of real tissue, smaller than a grain of sand. Your own organs are built from the same kinds of cells.</p>
+  <div class="mousemap" id="mouseMap"></div>
   <div class="tissues" id="tissuePick" role="tablist" aria-label="Choose a tissue"></div>
 </section>
 
 <section id="scope" class="wrap">
   <h2><span class="num">2</span> Drive the microscope</h2>
-  <p class="sub">One real slice through the tissue. Zoom in until you can see inside the cells.</p>
+  <p class="sub">This is a real picture of the tissue. Zoom in until you can see inside the cells.</p>
   <div class="stage">
     <div class="viewer scope">
       <div id="osd"></div>
@@ -44,7 +39,7 @@
       </div>
     </div>
     <aside class="panel">
-      <h3 id="msName"></h3>
+      <h3 class="withico"><span id="msIcon"></span><span id="msName"></span></h3>
       <p id="msBlurb"></p>
       <div class="readout">
         <div><small>Your view is</small><b id="msFov"></b><span id="msLike"></span></div>
@@ -54,12 +49,12 @@
       <ul class="spots" id="msSpots"></ul>
       <p class="say" id="msSay"></p>
       <div id="msLabelBox">
-        <label class="switch"><input type="checkbox" id="msLabels"> Show what the computer labeled</label>
+        <label class="switch"><input type="checkbox" id="msLabels"> Color in what the computer found</label>
         <input type="range" id="msOpacity" min="10" max="100" value="55" aria-label="Label strength">
         <ul class="legend" id="msLegend"></ul>
       </div>
       <p class="note" id="msNoLabels" hidden>Nothing is labeled in this slice yet. What you see is the raw image.</p>
-      <p class="meta" id="msData"></p>
+      <details class="tech"><summary>About this picture</summary><p class="meta" id="msData"></p></details>
     </aside>
   </div>
   <div class="ruler" aria-hidden="true">
@@ -71,7 +66,7 @@
 
 <section id="block" class="wrap">
   <h2><span class="num">3</span> Cut into the block</h2>
-  <p class="sub">The slice above is one of thousands. Stacked together they make a solid block of tissue. Drag to turn it, and use the sliders to cut into it.</p>
+  <p class="sub">The picture above is one slice out of thousands. Stack them and you get a solid block. Turn it, then cut into it.</p>
   <div class="stage">
     <div class="viewer" id="blockView">
       <canvas id="blockGl" aria-label="3D tissue block"></canvas>
@@ -80,57 +75,100 @@
       <button class="reset" id="blockReset" type="button">Reset</button>
     </div>
     <aside class="panel">
-      <h3 id="blockTitle"></h3>
-      <p>The gray faces are real image data. Wherever you cut, there is more tissue underneath.</p>
+      <h3 class="withico"><span id="blockIcon"></span><span id="blockTitle"></span></h3>
+      <p>Every gray face is a real picture. Wherever you cut, there is more tissue underneath.</p>
       <div class="cuts">
         <label>Cut from the front <input type="range" id="cutZ" min="0" max="100" value="100"></label>
         <label>Cut from the side <input type="range" id="cutX" min="0" max="100" value="100"></label>
         <label>Cut from the top <input type="range" id="cutY" min="0" max="100" value="100"></label>
       </div>
-      <strong class="minihead">Labeled in 3D</strong>
+      <strong class="minihead">Found by the computer</strong>
       <ul class="layers" id="blockLayers"></ul>
       <p id="blockFact"></p>
-      <p class="note">The block is shown at reduced detail (about 0.5 to 0.8 µm per point) so it loads quickly. The microscope above shows the full detail.</p>
+      <details class="tech"><summary>About this block</summary><p class="meta">The block is shown at reduced detail (about 0.5 to 0.8 µm per point) so it loads quickly. The microscope above and the viewer below show full detail.</p></details>
     </aside>
   </div>
 </section>
 
+<section id="scroll" class="wrap">
+  <h2><span class="num">4</span> Scroll through all of it</h2>
+  <p class="sub">The whole block at full detail, loaded live from the public data. This is the same viewer scientists use.</p>
+  <div class="ngwrap" id="ngWrap">
+    <div class="ngstart" id="ngStart">
+      <div class="ngico" id="ngIcon"></div>
+      <button type="button" id="ngOpen" class="big">Open the full data</button>
+      <ul class="nghelp">
+        <li><b>Scroll</b> to move through the slices</li>
+        <li><b>Ctrl + scroll</b> to zoom</li>
+        <li><b>Drag</b> to move around</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" id="ngNote">This viewer is called Neuroglancer. It needs a good connection, and it loads much more data than the rest of this page.</p>
+</section>
+
 <section id="cells" class="wrap">
-  <h2><span class="num">4</span> Open up a cell</h2>
-  <p class="sub">Single cells with their organelles labeled, all at the same scale. One comes from liver tissue. The others were grown in a dish. Pick one and take it apart.</p>
+  <h2><span class="num">5</span> Open up a cell</h2>
+  <p class="sub">Five real cells at the same scale. One came out of liver tissue. The others were grown in a dish. Pick one, then take it apart.</p>
   <div class="chips" id="cellChips" role="tablist" aria-label="Choose a cell"></div>
   <div class="stage">
-    <div class="viewer" id="viewer">
-      <canvas id="gl" aria-label="3D view of cells"></canvas>
-      <div id="labels" aria-hidden="true"></div>
-      <div class="scalebar" id="scalebar"><span></span><em>10 µm</em></div>
-      <div class="loading" id="loading">Loading cells… <b id="loadPct">0%</b></div>
-      <button class="reset" id="resetView" type="button">Reset view</button>
+    <div>
+      <div class="viewer" id="viewer">
+        <canvas id="gl" aria-label="3D view of cells"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <div class="scalebar" id="scalebar"><span></span><em>10 µm</em></div>
+        <div class="loading" id="loading">Loading cells… <b id="loadPct">0%</b></div>
+        <div class="picked" id="picked" hidden></div>
+        <button class="reset" id="resetView" type="button">Reset view</button>
+      </div>
+      <div class="tools" id="cellTools" hidden>
+        <label>Pull the parts apart <input type="range" id="explode" min="0" max="100" value="0"></label>
+        <label>Slice through the cell <input type="range" id="slice" min="0" max="100" value="100"></label>
+        <span class="hint">Tap any part of the cell to find out what it is.</span>
+      </div>
     </div>
     <aside class="panel" id="panel" aria-live="polite">
       <div id="panelLineup">
         <h3>Same scale, different cells</h3>
-        <p>A cell's shape and contents fit its job. Look for differences in size, in how much room the nucleus takes, and in how the insides are arranged.</p>
-        <ul class="cellList" id="cellList"></ul>
+        <p>If each cell were rolled into a ball, this is how they would compare. The red disc is one red blood cell.</p>
+        <div id="balls"></div>
+        <p>And if each cell were cut into 100 squares, this is what the squares would be.</p>
+        <div id="waffles"></div>
       </div>
       <div id="panelCell" hidden>
         <h3 id="cellName"></h3>
         <p id="cellBlurb"></p>
-        <p class="meta" id="cellMeta"></p>
-        <label class="explode">Pull the parts apart <input type="range" id="explode" min="0" max="100" value="0"></label>
+        <strong class="minihead">If this cell were 100 squares</strong>
+        <div class="waffle big" id="cellWaffle"></div>
         <div class="toggles-head">
-          <strong>What is inside</strong>
+          <strong>Show or hide</strong>
           <span><button type="button" id="allOn">Show all</button><button type="button" id="allOff">Hide all</button></span>
         </div>
         <ul class="toggles" id="toggles"></ul>
         <p class="note" id="cellNote"></p>
+        <details class="tech"><summary>About this cell</summary><p class="meta" id="cellMeta"></p></details>
       </div>
+    </aside>
+  </div>
+</section>
+
+<section id="touch" class="wrap">
+  <h2><span class="num">6</span> Who touches whom</h2>
+  <p class="sub">The parts of a cell do not work alone. Where two of them come close enough to almost touch, they can pass things to each other. A thicker line means more touching in this cell. Drag the bubbles around.</p>
+  <div class="chips" id="graphChips" role="tablist" aria-label="Choose a cell"></div>
+  <div class="stage">
+    <div class="viewer graph" id="graphView"><svg id="graphSvg" role="img" aria-label="Network of organelle contacts"></svg></div>
+    <aside class="panel">
+      <h3 id="graphTitle">Pick a bubble or a line</h3>
+      <p id="graphSay">Each bubble is a part of the cell. Lines connect parts that the microscope caught sitting right next to each other.</p>
+      <div id="graphTop"></div>
+      <details class="tech"><summary>About this graph</summary><p class="meta">Line thickness is the volume of labeled contact sites between two organelle types in the whole imaged volume, measured at 16 nm. Each cell is scaled to its own largest contact. Microtubules and ribosomes are included because the dataset labels their contacts.</p></details>
     </aside>
   </div>
 </section>
 
 <section id="predict" class="wrap">
-  <h2><span class="num">5</span> Predict, then reveal</h2>
+  <h2><span class="num">7</span> Predict, then reveal</h2>
   <p class="sub">Make a prediction first. Then check it against the measured cells.</p>
   <div class="quiz" id="quiz"></div>
   <p class="caution"><strong>Read these numbers with care.</strong> Each bar is one single cell, frozen at one moment. Other cells of the same type would give somewhat different numbers. And how much space an organelle takes up does not tell you how active it is.</p>

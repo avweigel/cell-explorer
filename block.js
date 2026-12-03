@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { TISSUE_ICONS } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const OBJ = {
@@ -117,6 +118,7 @@ export async function showBlock(t) {
   setCuts(1, 1, 1); home();
   $('blockLoading').hidden = true;
   $('blockTitle').textContent = `${t.name}: a block ${Math.round(m.size_um[0])} × ${Math.round(m.size_um[1])} × ${Math.round(m.size_um[2])} µm`;
+  $('blockIcon').innerHTML = `<span class="ico">${TISSUE_ICONS[t.key]}</span>`;
   const ul = $('blockLayers'); ul.innerHTML = '';
   let fact = m.note || 'No objects are labeled across this whole block yet, so there is only the image to cut through.';
   if (m.objects && m.objects.length) {

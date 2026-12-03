@@ -32,12 +32,12 @@ export const TISSUES = [
       { label: 'Enzyme-making cells', x: 0.72, y: 0.07, w: 0.26, say: 'The cells full of big dark granules sit outside the islet. The granules store digestive enzymes.' },
       { label: 'Hormone granules', x: 0.50, y: 0.50, w: 0.07, say: 'Small granules with a dark core, ready to be released into the blood.' },
     ] },
-  { key: 'gut', name: 'Small intestine', dataset: 'jrc_mus-duodenum-1a',
+  { key: 'gut', name: 'Small intestine', dataset: 'jrc_mus-duodenum-1a', em: 'fibsem-uint16',
     blurb: 'The first stretch of the small intestine. Tall cells stand side by side in a sheet and absorb nutrients from food.',
     spots: [
       { label: 'A row of cells', x: 0.50, y: 0.55, w: 0.50, say: 'Each oval nucleus belongs to one tall cell in the lining.' },
     ] },
-  { key: 'lung', name: 'Lung', dataset: 'jrc_mus-lung-2a',
+  { key: 'lung', name: 'Lung', dataset: 'jrc_mus-lung-2a', em: 'fibsem-uint16',
     blurb: 'Mostly air. Thin walls separate the air spaces from tiny blood vessels, so oxygen only has a very short distance to cross.',
     spots: [
       { label: 'Air spaces', x: 0.55, y: 0.40, w: 0.50, say: 'The big empty areas are air sacs. The thin lines between them are the walls, and the dark blobs inside the walls are red blood cells.' },
