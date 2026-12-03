@@ -64,14 +64,15 @@ function ngUrl(t) {
   return 'https://neuroglancer-demo.appspot.com/#!' + encodeURIComponent(JSON.stringify(state));
 }
 function resetNg() {
-  const w = $('ngWrap'); const f = w.querySelector('iframe'); if (f) f.remove();
+  const w = $('ngWrap'); const f = w.querySelector('iframe'); if (f) f.remove(); w.classList.remove('loading');
   $('ngStart').hidden = false; $('ngIcon').innerHTML = TISSUE_ICONS[current.key];
   $('ngOpen').textContent = `Open the full ${current.name.toLowerCase()} data`;
 }
 function openNg() {
   $('ngStart').hidden = true;
   const f = document.createElement('iframe'); f.src = ngUrl(current); f.title = `Neuroglancer view of ${current.name}`; f.allow = 'fullscreen';
-  $('ngWrap').append(f);
+  const w = $('ngWrap'); w.classList.add('loading'); w.append(f);
+  f.addEventListener('load', () => setTimeout(() => w.classList.remove('loading'), 9000));
 }
 
 function whenVisible(el, fn) {

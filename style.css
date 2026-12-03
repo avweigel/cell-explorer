@@ -243,3 +243,6 @@ button.big{background:var(--accent);color:#1b1500;border:0;border-radius:12px;pa
 
 .tissues button span.ico{padding:0}
 #balls text{font-size:8px}
+
+.ngwrap{position:relative}
+.ngwrap.loading::after{content:'Loading the viewer. This can take 20 seconds.';position:absolute;inset:0;display:grid;place-items:center;color:#cfd6df;background:#0a0d12;pointer-events:none}
