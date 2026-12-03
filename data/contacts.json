@@ -16,5 +16,41 @@
   "mt_nucleus": 0.048,
   "mt_pm": 0.014,
   "mt_vesicle": 0.018
+ },
+ "macrophage": {
+  "endo_er": 0.285,
+  "endo_golgi": 0.123,
+  "endo_mt": 0.006,
+  "er_golgi": 1.316,
+  "er_mito": 0.564,
+  "er_mt": 0.034,
+  "er_pm": 2.105,
+  "er_ribo": 3.687,
+  "er_vesicle": 0.077,
+  "golgi_mt": 0.015,
+  "golgi_vesicle": 0.063,
+  "mito_mt": 0.0,
+  "mito_pm": 0.039,
+  "mt_nucleus": 0.0,
+  "mt_pm": 0.001,
+  "mt_vesicle": 0.003
+ },
+ "jurkat": {
+  "endo_er": 0.889,
+  "endo_golgi": 0.152,
+  "endo_mt": 0.023,
+  "er_golgi": 3.263,
+  "er_mito": 0.714,
+  "er_mt": 0.16,
+  "er_pm": 1.162,
+  "er_ribo": 3.013,
+  "er_vesicle": 0.095,
+  "golgi_mt": 0.011,
+  "golgi_vesicle": 0.028,
+  "mito_mt": 0.012,
+  "mito_pm": 0.12,
+  "mt_nucleus": 0.045,
+  "mt_pm": 0.022,
+  "mt_vesicle": 0.001
  }
 }
