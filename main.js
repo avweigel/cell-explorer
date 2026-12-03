@@ -53,10 +53,13 @@ function buildPicker() {
 }
 
 /* ---------- Neuroglancer (loaded only when asked for) ---------- */
+const NG_RANGE = { liver: [32, 186], kidney: [44, 191], heart: [76, 206], muscle: [44, 216], pancreas: [51, 190], gut: [35102, 36319], lung: [32776, 34381], brain: [60, 182], thymus: [97, 197], skin: [50, 190] };
 function ngUrl(t) {
   const state = {
-    layers: [{ type: 'image', source: `zarr://s3://janelia-cosem-datasets/${t.dataset}/${t.dataset}.zarr/recon-1/em/${t.em || 'fibsem-uint8'}`, name: t.name }],
-    layout: 'xy', crossSectionScale: 6, showAxisLines: false, showDefaultAnnotations: false, showSlices: false, selectedLayer: { visible: false },
+    dimensions: { x: [8e-9, 'm'], y: [8e-9, 'm'], z: [8e-9, 'm'] },
+    layers: [{ type: 'image', source: `zarr://s3://janelia-cosem-datasets/${t.dataset}/${t.dataset}.zarr/recon-1/em/${t.em || 'fibsem-uint8'}`, name: t.name,
+      shaderControls: { normalized: { range: NG_RANGE[t.key] } } }],
+    layout: 'xy', crossSectionScale: 8, showAxisLines: false, showDefaultAnnotations: false, showSlices: false, selectedLayer: { visible: false },
   };
   return 'https://neuroglancer-demo.appspot.com/#!' + encodeURIComponent(JSON.stringify(state));
 }
