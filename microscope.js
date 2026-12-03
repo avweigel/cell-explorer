@@ -96,7 +96,9 @@ export async function showTissue(t) {
   const ul = $('msSpots'); ul.innerHTML = '';
   for (const s of t.spots) {
     const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button'; b.textContent = s.label;
+    b.type = 'button';
+    const ic = /nucleus/i.test(s.label) ? ORGANELLE_ICONS.nucleus : /mitochondria/i.test(s.label + s.say) ? ORGANELLE_ICONS.mito : /blood|vessel/i.test(s.label) ? THING_ICONS.rbc : /granule/i.test(s.label) ? ORGANELLE_ICONS.vesicle : TISSUE_ICONS[t.key];
+    b.innerHTML = `<span class="ico" style="width:24px;height:24px;margin-right:8px">${ic}</span>${s.label}`;
     b.addEventListener('click', () => {
       const ar = viewer.container.clientHeight / viewer.container.clientWidth, a = info.height / info.width;
       const h = s.w * ar;

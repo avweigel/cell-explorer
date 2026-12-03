@@ -6,11 +6,17 @@ A rough prototype of a student-facing explorer that goes from real tissue down t
 
 ## What is on the page
 
-1. **Pick a tissue.** Ten mouse tissues: liver, kidney, heart, skeletal muscle, pancreas, small intestine, lung, brain, thymus, skin.
-2. **Drive the microscope.** One full-detail EM slice per tissue (16 nm per pixel) that you pan and zoom like a map. A live readout and ruler compare the view to familiar sizes. Jump-to buttons point at things worth finding. Where labels exist, they can be overlaid.
-3. **Cut into the block.** The whole EM volume as a 3D block that you turn and cut with sliders. Nuclei (and blood channels in liver) are shown as 3D objects where they are labeled.
-4. **Open up a cell.** One liver cell from tissue next to four cultured cells, at the same scale. Toggle organelles and pull the parts apart.
-5. **Predict, then reveal.** Three comparison questions answered by the measured numbers.
+A cartoon scale ladder at the top (mouse, organ, tissue block, cell, organelle) links to the sections.
+
+1. **Pick an organ.** A cartoon mouse with ten organs to tap.
+2. **Drive the microscope.** One full-detail EM slice per tissue that you pan and zoom like a map, with a picture ruler of familiar sizes, jump-to buttons, and a label overlay where labels exist.
+3. **Cut into the block.** The whole EM volume as a 3D block you turn and cut, with nuclei (and liver blood channels) as 3D objects.
+4. **Scroll through all of it.** Neuroglancer embedded in the page, reading the full-resolution volume live from the public bucket.
+5. **Open up a cell.** One liver cell and four cultured cells at the same scale. Tap a part to identify it, pull the parts apart, slice through the cell. Sizes are shown as balls next to a red blood cell, and contents as 100-square pictures.
+6. **Who touches whom.** A draggable network of organelle contacts for HeLa, macrophage and Jurkat, built from the contact-site labels.
+7. **Predict, then reveal.** Three comparison questions.
+
+All icons are original SVG drawings made for this page (`icons.js`).
 
 ## Where things come from
 
@@ -22,6 +28,8 @@ All datasets are on the 18 Nov 2026 list of public OpenOrganelle data.
 | 3D blocks | same ten | EM at 0.5 to 0.8 um per voxel. Nucleus labels meshed at 256 nm. Liver blood channels from `ecs_seg`. |
 | Liver cell | jrc_mus-liver-6, cell id 8 | Shapes at 64 nm, numbers at 32 nm. |
 | Cultured cells | jrc_hela-2, jrc_macrophage-2, jrc_jurkat-1, jrc_ctl-id8-2 (cell id 3) | About 32 nm. |
+| Contact graph | `*_contacts` layers of jrc_hela-2, jrc_macrophage-2, jrc_jurkat-1 | Labeled contact volume per organelle pair at s2 (16 nm), estimated from every third z slab of the whole volume. |
+| Neuroglancer | same ten tissues | iframe of neuroglancer-demo.appspot.com pointed at the public zarr EM volumes. |
 
 - Cell volume for the cultured cells: `masks/foreground` minus `ecs_seg`, then one cell picked by connected components after erosion. The liver cell and killer T cell use the dataset's own cell labels.
 - Organelle share: labeled voxels inside the cell, divided by the cell volume.
@@ -43,7 +51,8 @@ All datasets are on the 18 Nov 2026 list of public OpenOrganelle data.
 | Path | Contents |
 | :-- | :-- |
 | `index.html`, `style.css` | The page |
-| `main.js`, `tissues.js`, `microscope.js`, `block.js`, `cells.js` | Page logic, one file per section |
+| `main.js`, `tissues.js`, `microscope.js`, `block.js`, `cells.js`, `graph.js` | Page logic, one file per section |
+| `icons.js` | Cartoon icons for organelles, organs and size comparisons |
 | `tiles/` | Zoomable EM slices and label overlays, one folder per tissue |
 | `blocks/` | EM volumes (as image atlases) and 3D objects for the block view |
 | `data/` | One `.glb` mesh file and one `.json` stats file per cell |
