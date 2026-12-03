@@ -6,8 +6,8 @@ import { TISSUE_ICONS } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const OBJ = {
-  nucleus: { name: 'Nuclei', color: '#5b7bd5' },
-  vessel:  { name: 'Blood channels', color: '#d9455f' },
+  nucleus: { name: 'Nuclei', color: '#cf0267' },
+  vessel:  { name: 'Blood channels', color: '#e8473f' },
 };
 let renderer, scene, camera, controls, box, boxMat, objects = null, points = null, frame, viewH = 200, dirty = true, meta = null, token = 0;
 const cut = { x: 1, y: 1, z: 1 };
@@ -29,7 +29,7 @@ void main(){
 }`;
 
 const PVERT = `attribute float r; uniform float pxPerUm; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = max(2.0, 2.0 * r * pxPerUm); }`;
-const PFRAG = `precision highp float; void main(){ vec2 c = gl_PointCoord * 2.0 - 1.0; float d = dot(c,c); if (d > 1.0) discard; vec3 n = vec3(c.x, -c.y, sqrt(1.0 - d)); float l = 0.38 + 0.72 * max(dot(n, normalize(vec3(0.4,0.6,1.0))), 0.0); gl_FragColor = vec4(vec3(0.357,0.482,0.835) * l, 1.0); }`;
+const PFRAG = `precision highp float; void main(){ vec2 c = gl_PointCoord * 2.0 - 1.0; float d = dot(c,c); if (d > 1.0) discard; vec3 n = vec3(c.x, -c.y, sqrt(1.0 - d)); float l = 0.38 + 0.72 * max(dot(n, normalize(vec3(0.4,0.6,1.0))), 0.0); gl_FragColor = vec4(vec3(0.812,0.008,0.404) * l, 1.0); }`;
 
 function size() {
   const el = $('blockView'), w = el.clientWidth, h = el.clientHeight;

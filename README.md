@@ -16,7 +16,7 @@ A cartoon scale ladder at the top (mouse, organ, tissue block, cell, organelle) 
 6. **Who touches whom.** A draggable network of organelle contacts for HeLa, macrophage and Jurkat, built from the contact-site labels.
 7. **Predict, then reveal.** Three comparison questions.
 
-Illustrations of the mouse, organs, hair, red blood cell and bacterium are from [Servier Medical Art](https://smart.servier.com/) (CC BY), taken from the [bioicons](https://bioicons.com) collection and stored in `art/`. Organelle icons are original SVG drawings (`icons.js`). The thymus icon is Servier's T lymphocyte, since the set has no thymus.
+Illustrations of the mouse, organs, organelles, hair, red blood cell, bacterium and virus are from [Servier Medical Art](https://smart.servier.com/) (CC BY), taken from the [bioicons](https://bioicons.com) collection and stored in `art/`. The ribosome is by jaiganesh (CC0), also from bioicons. The thymus tile is Servier's T lymphocyte, since the set has no thymus, and lysosome, endosome and lipid droplet use Servier's plain vacuole shapes. The 3D models, label overlays and charts take their colors from this artwork.
 
 ## Where things come from
 
@@ -52,7 +52,7 @@ All datasets are on the 18 Nov 2026 list of public OpenOrganelle data.
 | :-- | :-- |
 | `index.html`, `style.css` | The page |
 | `main.js`, `tissues.js`, `microscope.js`, `block.js`, `cells.js`, `graph.js` | Page logic, one file per section |
-| `icons.js` | Organelle icons, plus references to the illustrations in `art/` |
+| `icons.js` | References to the illustrations in `art/` |
 | `art/` | Servier Medical Art illustrations (CC BY) |
 | `tiles/` | Zoomable EM slices and label overlays, one folder per tissue |
 | `blocks/` | EM volumes (as image atlases) and 3D objects for the block view |

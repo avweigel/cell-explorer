@@ -1,5 +1,5 @@
 // "Who touches whom": a draggable network of organelle contacts measured in each cell.
-import { ORGANELLE_ICONS } from './icons.js';
+import { ORGANELLE_ICONS, ORGANELLE_ART } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const NODES = {
@@ -62,8 +62,7 @@ function draw(rebuild) {
     $('gE').innerHTML = edges.map((e, i) => `<line class="edge" data-i="${i}" stroke-width="${(2 + 20 * Math.sqrt(e.w)).toFixed(1)}"/>`).join('');
     $('gN').innerHTML = nodes.map((n, i) => `<g class="node" data-i="${i}"><circle r="34"/><g class="ic"></g><text y="50">${SHORT[n.k]}</text></g>`).join('');
     svg.querySelectorAll('.node').forEach((g) => {
-      const n = nodes[+g.dataset.i]; g.querySelector('.ic').innerHTML = ORGANELLE_ICONS[n.k];
-      const ic = g.querySelector('.ic svg'); ic.setAttribute('width', 44); ic.setAttribute('height', 44); ic.setAttribute('x', -22); ic.setAttribute('y', -22);
+      const n = nodes[+g.dataset.i]; g.querySelector('.ic').innerHTML = `<image href="${ORGANELLE_ART[n.k]}" x="-23" y="-23" width="46" height="46" preserveAspectRatio="xMidYMid meet"/>`;
       g.addEventListener('pointerdown', (ev) => { drag = { n, moved: false }; g.setPointerCapture(ev.pointerId); ev.preventDefault(); if (!raf) raf = requestAnimationFrame(step); });
       g.addEventListener('pointermove', (ev) => { if (!drag || drag.n !== n) return; const p = pt(ev); n.x = p.x; n.y = p.y; n.vx = n.vy = 0; drag.moved = true; alpha = Math.max(alpha, 0.3); });
       g.addEventListener('pointerup', () => { const m = drag && drag.moved; drag = null; if (!m) select({ node: n.k }); });

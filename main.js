@@ -17,7 +17,7 @@ function ladder() {
     { times: 100 },
     { href: '#block', ico: THING_ICONS.block, name: 'A block of tissue', size: 'about 0.1 mm' },
     { times: 5 },
-    { href: '#cells', ico: ORGANELLE_ICONS.cell, name: 'One cell', size: 'about 20 µm' },
+    { href: '#cells', ico: ORGANELLE_ICONS.cellfull, name: 'One cell', size: 'about 20 µm' },
     { times: 20 },
     { href: '#cells', ico: ORGANELLE_ICONS.mito, name: 'One organelle', size: 'about 1 µm' },
   ];

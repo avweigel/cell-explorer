@@ -5,15 +5,15 @@ import { ORGANELLE_ICONS, THING_ICONS } from './icons.js';
 
 const ORG = {
   cell:    { name: 'Cell surface',          color: '#9fb3c8', blurb: 'The outer membrane. It controls what gets in and out.' },
-  nucleus: { name: 'Nucleus',               color: '#5b7bd5', blurb: 'Holds the DNA.' },
-  ne:      { name: 'Nuclear envelope',      color: '#5b7bd5', blurb: 'The double membrane around the nucleus.' },
-  mito:    { name: 'Mitochondria',          color: '#e4572e', blurb: 'Convert energy from food into a form the cell can use.' },
-  er:      { name: 'Endoplasmic reticulum', color: '#f2c14e', blurb: 'Makes proteins and lipids.' },
-  golgi:   { name: 'Golgi',                 color: '#b565d8', blurb: 'Sorts and packages proteins.' },
-  lyso:    { name: 'Lysosomes',             color: '#f28c38', blurb: 'Break down and recycle material.' },
-  endo:    { name: 'Endosomes',             color: '#2bb5a6', blurb: 'Sort material the cell takes in.' },
-  ld:      { name: 'Lipid droplets',        color: '#8bc34a', blurb: 'Store fat.' },
-  vesicle: { name: 'Vesicles',              color: '#ff8fb1', blurb: 'Small transport packages.' },
+  nucleus: { name: 'Nucleus',               color: '#cf0267', blurb: 'Holds the DNA.' },
+  ne:      { name: 'Nuclear envelope',      color: '#d15a92', blurb: 'The double membrane around the nucleus.' },
+  mito:    { name: 'Mitochondria',          color: '#fc8356', blurb: 'Convert energy from food into a form the cell can use.' },
+  er:      { name: 'Endoplasmic reticulum', color: '#bc576d', blurb: 'Makes proteins and lipids.' },
+  golgi:   { name: 'Golgi',                 color: '#6fa3cc', blurb: 'Sorts and packages proteins.' },
+  lyso:    { name: 'Lysosomes',             color: '#f6c69a', blurb: 'Break down and recycle material.' },
+  endo:    { name: 'Endosomes',             color: '#a0c7d7', blurb: 'Sort material the cell takes in.' },
+  ld:      { name: 'Lipid droplets',        color: '#fcda6f', blurb: 'Store fat.' },
+  vesicle: { name: 'Vesicles',              color: '#fffa8e', blurb: 'Small transport packages.' },
 };
 const ORDER = ['cell', 'nucleus', 'ne', 'mito', 'er', 'golgi', 'lyso', 'endo', 'ld', 'vesicle'];
 
@@ -241,7 +241,7 @@ function buildChips() {
     x += r + gap;
   });
   const rr = 7 * k / 2; x += rr;
-  svg += `<ellipse cx="${x}" cy="${maxD - rr * 0.35 + 4}" rx="${rr}" ry="${rr * 0.35}" fill="#d9455f"/><text x="${x}" y="${maxD + 15}" text-anchor="middle">red blood cell</text>`;
+  svg += `<ellipse cx="${x}" cy="${maxD - rr * 0.35 + 4}" rx="${rr}" ry="${rr * 0.35}" fill="#d9455f"/><text x="${x - 6}" y="${maxD + 35}" text-anchor="middle">red blood cell</text>`;
   $('balls').innerHTML = `<svg viewBox="0 0 ${Math.max(x + rr + 26, 200)} ${maxD + 40}">${svg}</svg>`;
   $('balls').querySelectorAll('g[data-key]').forEach((g) => g.addEventListener('click', () => show(g.dataset.key)));
   const wf = $('waffles');

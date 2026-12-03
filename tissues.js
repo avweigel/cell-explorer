@@ -73,5 +73,5 @@ export const SIZES = [
   { name: 'thickness of a cell membrane', um: 0.007 },
 ];
 
-export const LABEL_COLORS = { nucleus: '#5b7bd5', mito: '#e4572e', er: '#f2c14e' };
+export const LABEL_COLORS = { nucleus: '#cf0267', mito: '#fc8356', er: '#bc576d' };
 export const LABEL_NAMES = { nucleus: 'Nuclei', mito: 'Mitochondria', er: 'Endoplasmic reticulum' };
